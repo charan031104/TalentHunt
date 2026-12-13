@@ -41,7 +41,10 @@ class Run:
         return self._invoke({'raw':text.strip(),'approve_plan':approve,'qa':[],'preferences':self.preferences.get()})
     def resume(self, answer):
         if not self.paused: raise ValueError('No pending interruption.')
-        if not answer.strip() or len(answer)>2000: raise ValueError('Enter an answer of 1–2,000 characters.')
+        if isinstance(answer, dict):
+            if not answer: raise ValueError('Provide at least one field to update.')
+            return self._invoke(Command(resume=answer))
+        if not isinstance(answer, str) or not answer.strip() or len(answer)>2000: raise ValueError('Enter an answer of 1–2,000 characters.')
         return self._invoke(Command(resume=answer.strip()))
     def _invoke(self, value):
         output=self.graph.invoke(value,self.config)

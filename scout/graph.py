@@ -92,16 +92,26 @@ def build_graph(model, jobs, *, checkpointer=None, target=100, source='The Adzun
         return {'plan':p.model_dump(),'retries':0,'postings':[],'judgments':{},'searches':[],'warnings':[] if proposed else ['Search-plan model failed; using exact title only.'], 'analysed_batches':0,'approval_confirmed':False,'approval_attempts':0}
     def approval(s):
         answer=interrupt({'kind':'approval','plan':s['plan'],'request':s['request'],'questions':['Approve the plan or edit titles, days, or target.']})
-        p=Plan.model_validate(s['plan']); warnings=s['warnings'][:]; answer=answer.strip()[:1000] if isinstance(answer,str) else ''
-        confirmed=answer.casefold()=='approve'
-        if not confirmed:
-            if answer.startswith('days:') and answer[5:].isdigit() and 1<=int(answer[5:])<=90: p.days=int(answer[5:])
-            elif answer.startswith('target:') and answer[7:].isdigit() and 1<=int(answer[7:])<=300: p.target=int(answer[7:])
-            elif answer and ':' not in answer:
-                titles=[x.strip()[:120] for x in answer.split(',') if x.strip()][:4]
+        p=Plan.model_validate(s['plan']); warnings=s['warnings'][:]; confirmed=False; logged=''
+        if isinstance(answer,dict):
+            if isinstance(answer.get('days'),int) and 1<=answer['days']<=90: p.days=answer['days']
+            if isinstance(answer.get('target'),int) and 1<=answer['target']<=300: p.target=answer['target']
+            if isinstance(answer.get('titles'),list):
+                titles=[str(x).strip()[:120] for x in answer['titles'] if str(x).strip()][:4]
                 if titles: p.titles=list(dict.fromkeys([s['request']['role']]+titles))[:5]
-            # Edited plans must be explicitly approved; arbitrary replies never fetch.
-        return {'plan':p.model_dump(),'warnings':warnings,'approval_confirmed':confirmed,'approval_attempts':s.get('approval_attempts',0)+1,'qa':s.get('qa',[])+[{'questions':['Approve/edit search plan'],'answer':answer}]}
+            logged=f"Edited plan: titles={', '.join(p.titles)}, days={p.days}, target={p.target}"
+        else:
+            raw=answer.strip()[:1000] if isinstance(answer,str) else ''
+            confirmed=raw.casefold()=='approve'
+            if not confirmed:
+                if raw.startswith('days:') and raw[5:].isdigit() and 1<=int(raw[5:])<=90: p.days=int(raw[5:])
+                elif raw.startswith('target:') and raw[7:].isdigit() and 1<=int(raw[7:])<=300: p.target=int(raw[7:])
+                elif raw and ':' not in raw:
+                    titles=[x.strip()[:120] for x in raw.split(',') if x.strip()][:4]
+                    if titles: p.titles=list(dict.fromkeys([s['request']['role']]+titles))[:5]
+                # Edited plans must be explicitly approved; arbitrary replies never fetch.
+            logged=raw
+        return {'plan':p.model_dump(),'warnings':warnings,'approval_confirmed':confirmed,'approval_attempts':s.get('approval_attempts',0)+1,'qa':s.get('qa',[])+[{'questions':['Approve/edit search plan'],'answer':logged}]}
     def fetch(s):
         p=Plan.model_validate(s['plan']); round_no=s['retries']; warnings=s['warnings'][:]; searches=s['searches'][:]; new=[]
         allowed = p.titles[:1] if round_no==0 else p.titles

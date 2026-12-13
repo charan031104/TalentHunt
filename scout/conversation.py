@@ -21,7 +21,7 @@ def agent_reply(result):
                     f"Titles: {', '.join(p['titles'])}\nLocation: {p['location']} ({p['country'].upper()})\n"
                     f"Date range: {p['days']} days (may broaden to 90 days if sparse)\nTarget: {p['target']} relevant postings\n"
                     f"Seniority: {pause.get('request',{}).get('seniority') or 'Any'}\nWork mode: {pause.get('request',{}).get('arrangement','any')}\nMust-have skills: {', '.join(pause.get('request',{}).get('must_have',[])) or 'None specified'}\nCurrency: {pause.get('request',{}).get('currency') or 'Native market currency'}\n\n"
-                    'Reply “Approve” to proceed, or “Edit titles: title 1, title 2” to modify the title variants. You can also reply “Edit days: 60” or “Edit target: 100”. After an edit I will ask you to approve again. '
+                    'Use the inline controls below (or reply “Approve”, “Edit titles: title 1, title 2”, “Edit days: 60”, or “Edit target: 100”). After an edit I will ask you to approve again. '
                     'To change the role or location, start a new research thread.')
         return 'Before I search, could you clarify the following?\n\n' + questions + '\n\nYou can answer in a single message.'
     if 'brief' in result:

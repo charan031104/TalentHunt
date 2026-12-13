@@ -73,6 +73,9 @@ def test_approval_edit_requires_confirmation():
     jobs=FakeJobs(2); graph=build_graph(FakeModel(),jobs,target=20,source='SYNTHETIC'); c=config('edit')
     first=graph.invoke({'raw':'Data Analyst, Bangalore','approve_plan':True},c); assert first['__interrupt__'] and not jobs.calls
     edited=graph.invoke(Command(resume='days:60'),c); assert edited['__interrupt__'][0].value['plan']['days']==60 and not jobs.calls
+    edited2=graph.invoke(Command(resume={'titles':['BI Analyst'],'days':45,'target':30}),c)
+    plan2=edited2['__interrupt__'][0].value['plan']
+    assert plan2['days']==45 and plan2['target']==30 and 'BI Analyst' in plan2['titles'] and not jobs.calls
     result=graph.invoke(Command(resume='approve'),c); assert result['brief'] and jobs.calls
 
 def test_saved_currency_and_concurrency():

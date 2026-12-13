@@ -49,7 +49,7 @@ st.markdown('''<style>
 @media(max-width:650px){.block-container{padding:1rem}.studio-hero{padding:22px}.workflow span{min-width:75px}}
 </style>''', unsafe_allow_html=True)
 
-for k,v in {'run':None,'result':None,'busy_failed':False,'history':initial_history(),'example_request':None,'threads':[], 'revisions':[], 'memory_stack':None,'memory_store':None,'memory_user':None}.items():
+for k,v in {'run':None,'result':None,'busy_failed':False,'history':initial_history(),'example_request':None,'inline_edit':None,'threads':[], 'revisions':[], 'memory_stack':None,'memory_store':None,'memory_user':None}.items():
     if k not in st.session_state: st.session_state[k]=v
 
 def memory():
@@ -74,7 +74,7 @@ def reset():
     archive()
     run=st.session_state.run
     if run: run.close()
-    st.session_state.run=None; st.session_state.result=None; st.session_state.busy_failed=False; st.session_state.history=initial_history(); st.session_state.example_request=None; st.session_state.revisions=[]
+    st.session_state.run=None; st.session_state.result=None; st.session_state.busy_failed=False; st.session_state.history=initial_history(); st.session_state.example_request=None; st.session_state.inline_edit=None; st.session_state.revisions=[]
 
 def restore(index):
     thread=deepcopy(st.session_state.threads[index]); reset(); st.session_state.result=thread['result']; st.session_state.history=thread['history']; st.session_state.revisions=thread['revisions']
@@ -84,10 +84,29 @@ def set_request(text): st.session_state.example_request=text
 def add_message(role, text):
     st.session_state.history.append({'role':role,'text':text})
 
-def render_history(history):
-    for message in history:
+def render_history(history, *, pending=False, approval=False, pause=None):
+    for idx, message in enumerate(history):
         with st.chat_message(message['role']):
             st.text(message['text'])
+            if idx == len(history) - 1 and message['role'] == 'assistant' and pending and pause:
+                if approval:
+                    p = pause['plan']
+                    with st.form(key=f'inline_approval_{len(history)}', border=False):
+                        titles_in = st.text_input('Edit title variants (comma-separated)', value=', '.join(p['titles']), max_chars=500)
+                        col_d, col_t = st.columns(2)
+                        days_in = col_d.number_input('Date window (days)', min_value=1, max_value=90, value=int(p['days']), step=1)
+                        target_in = col_t.number_input('Target ads', min_value=1, max_value=300, value=int(p['target']), step=10)
+                        btn_a, btn_e = st.columns(2)
+                        if btn_a.form_submit_button('Approve & run search', type='primary', use_container_width=True):
+                            st.session_state.example_request = 'Approve'
+                        if btn_e.form_submit_button('Apply edits', use_container_width=True):
+                            titles_list = [x.strip()[:120] for x in titles_in.split(',') if x.strip()][:4]
+                            st.session_state.inline_edit = {'titles': titles_list, 'days': int(days_in), 'target': int(target_in)}
+                else:
+                    with st.form(key=f'inline_clarify_{len(history)}', border=False):
+                        reply_in = st.text_input('Your answer', placeholder='Type your answer here…', max_chars=2000, label_visibility='collapsed')
+                        if st.form_submit_button('Send answer', type='primary', use_container_width=True) and reply_in.strip():
+                            st.session_state.example_request = reply_in.strip()
 
 def money(value, currency):
     return 'Not available' if value is None else f'{currency} {value:,.0f}'
@@ -235,21 +254,28 @@ with left:
         a,c=st.columns(2)
         a.button('Data Analyst · Bangalore',on_click=set_request,args=('Data Analyst, Bangalore',),use_container_width=True)
         c.button('Engineer · Texas',on_click=set_request,args=('Engineer, Texas',),use_container_width=True)
-    with st.container(height=440,border=True): render_history(st.session_state.history)
+    with st.container(height=440,border=True): render_history(st.session_state.history, pending=pending and not failed, approval=approval, pause=pause)
     if failed: st.error('The active run could not continue. Start new research to retry safely.')
     elif pending: st.info('Waiting for plan approval' if approval else 'Waiting for clarification')
     elif terminal: st.warning('Research stopped without a report. Start a new request with a specific role and location.')
     elif complete: st.success('Brief ready · Ask a follow-up or explore the report below.')
-    if approval:
-        st.button('Approve search plan',type='primary',on_click=set_request,args=('Approve',),use_container_width=True)
-    placeholder='Approve or Edit titles: …' if approval else 'Reply to the agent…' if pending else 'Ask a follow-up or refine this brief…' if complete else 'Describe your hiring requirements…'
+    placeholder='Or type Approve / Edit titles: …' if approval else 'Or reply to the agent here…' if pending else 'Ask a follow-up or refine this brief…' if complete else 'Describe your hiring requirements…'
     typed=st.chat_input(placeholder,key='research_chat',max_chars=2000,disabled=failed or terminal)
+    inline_edit=st.session_state.pop('inline_edit',None)
     text=typed or st.session_state.pop('example_request',None)
-    if text and not (failed or terminal):
-        text=text.strip(); add_message('user',text); new_run=None
+    if (text or (inline_edit and pending and approval)) and not (failed or terminal):
+        if inline_edit and pending and approval:
+            titles_preview=', '.join(inline_edit.get('titles') or []) or 'unchanged'
+            add_message('user',f"Edit plan — titles: {titles_preview}; days: {inline_edit['days']}; target: {inline_edit['target']}")
+        else:
+            text=text.strip(); add_message('user',text)
+        new_run=None
         try:
-            command=memory_command(text)
-            if command and not pending:
+            if inline_edit and pending and approval:
+                with st.spinner('Updating your search plan…'):
+                    output=run.resume(inline_edit)
+                st.session_state.result=output; add_message('assistant',agent_reply(output))
+            elif (command:=memory_command(text)) and not pending:
                 add_message('assistant',memory().apply(command))
             elif text.casefold() in ('/cancel','cancel research') and pending:
                 if run: run.close()
