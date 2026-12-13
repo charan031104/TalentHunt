@@ -1,0 +1,13 @@
+langgraph>=1.0,<2
+langchain>=1.0,<2
+langchain-google-genai>=4.0,<5
+langchain-groq>=1.0,<2
+langchain-ollama>=1.0,<2
+langchain-openai>=1.0,<2
+pydantic>=2.10,<3
+httpx>=0.28,<1
+python-dotenv>=1.0,<2
+streamlit>=1.45,<2
+plotly>=6,<7
+langgraph-checkpoint-sqlite>=3.2,<4
+reportlab>=4.4,<5

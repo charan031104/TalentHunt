@@ -1,0 +1,719 @@
+{
+  "summary": [
+    "19 relevant unique job ads were identified for Data Analyst in Bangalore.",
+    "1 ads support an annual salary calculation; the competitive outlook is provisional because candidate supply is unmeasured."
+  ],
+  "insights": [
+    {
+      "dimension": "Demand & volume",
+      "finding": "19 relevant unique sampled ads in a 90-day search window; 19 dated within the last 30 days. This is not the total number of open jobs.",
+      "confidence": "Medium",
+      "postings": 19,
+      "evidence_ids": [
+        "in:6001461608",
+        "in:6001429083",
+        "in:6000817528",
+        "in:6000805333",
+        "in:6000805227",
+        "in:6000804540",
+        "in:5998138358",
+        "in:5997996462",
+        "in:5996767200",
+        "in:5996252513",
+        "in:5995666089",
+        "in:5994548741",
+        "in:5993508417",
+        "in:5993356835",
+        "in:5991319463",
+        "in:5990729497",
+        "in:5990723811",
+        "in:5989783492",
+        "in:5987239980"
+      ]
+    },
+    {
+      "dimension": "Demand & volume",
+      "finding": "Top named employers: Cisco (1), Future Standard (1), Veralto (1), Labcorp (1), Kyndryl (1).",
+      "confidence": "Medium",
+      "postings": 19,
+      "evidence_ids": [
+        "in:6001461608",
+        "in:6001429083",
+        "in:6000817528",
+        "in:6000805333",
+        "in:6000805227",
+        "in:6000804540",
+        "in:5998138358",
+        "in:5997996462",
+        "in:5996767200",
+        "in:5996252513",
+        "in:5995666089",
+        "in:5994548741",
+        "in:5993508417",
+        "in:5993356835",
+        "in:5991319463",
+        "in:5990729497",
+        "in:5990723811",
+        "in:5989783492",
+        "in:5987239980"
+      ]
+    },
+    {
+      "dimension": "Compensation",
+      "finding": "1 of 19 postings (5.3%) have at least one non-predicted salary bound.",
+      "confidence": "Medium",
+      "postings": 19,
+      "evidence_ids": [
+        "in:6001461608",
+        "in:6001429083",
+        "in:6000817528",
+        "in:6000805333",
+        "in:6000805227",
+        "in:6000804540",
+        "in:5998138358",
+        "in:5997996462",
+        "in:5996767200",
+        "in:5996252513",
+        "in:5995666089",
+        "in:5994548741",
+        "in:5993508417",
+        "in:5993356835",
+        "in:5991319463",
+        "in:5990729497",
+        "in:5990723811",
+        "in:5989783492",
+        "in:5987239980"
+      ]
+    },
+    {
+      "dimension": "Compensation",
+      "finding": "Annual INR median 1,450,000.00; middle 50% 1,450,000.00–1,450,000.00; based on 1 usable advertised salary midpoints.",
+      "confidence": "Low",
+      "postings": 1,
+      "evidence_ids": [
+        "in:5997996462"
+      ]
+    },
+    {
+      "dimension": "Skills",
+      "finding": "Most requested supported skills: Power BI (2), SQL (2), advanced excel (1), analytics (1), automation (1), credit risk (1), data analysis (1), data analytics (1), data engineering concepts (1), data modelling (1).",
+      "confidence": "Low",
+      "postings": 3,
+      "evidence_ids": [
+        "in:6000805227",
+        "in:5998138358",
+        "in:5996767200"
+      ]
+    },
+    {
+      "dimension": "Work arrangements",
+      "finding": "remote: 0/19 (0.0%); hybrid: 0/19 (0.0%); on-site: 1/19 (5.3%); unknown: 18/19 (94.7%)",
+      "confidence": "Low",
+      "postings": 19,
+      "evidence_ids": [
+        "in:6001461608",
+        "in:6001429083",
+        "in:6000817528",
+        "in:6000805333",
+        "in:6000805227",
+        "in:6000804540",
+        "in:5998138358",
+        "in:5997996462",
+        "in:5996767200",
+        "in:5996252513",
+        "in:5995666089",
+        "in:5994548741",
+        "in:5993508417",
+        "in:5993356835",
+        "in:5991319463",
+        "in:5990729497",
+        "in:5990723811",
+        "in:5989783492",
+        "in:5987239980"
+      ]
+    },
+    {
+      "dimension": "Skills",
+      "finding": "Explicitly required skills: not established in available snippets.",
+      "confidence": "Low",
+      "postings": 0,
+      "evidence_ids": []
+    },
+    {
+      "dimension": "Skills",
+      "finding": "Explicitly preferred skills: not established in available snippets.",
+      "confidence": "Low",
+      "postings": 0,
+      "evidence_ids": []
+    },
+    {
+      "dimension": "Qualifications",
+      "finding": "Recurring qualification excerpts: Experience Required: 5 to 8 years (1/19); prior experience in a Finance team (1/19)",
+      "confidence": "Low",
+      "postings": 2,
+      "evidence_ids": [
+        "in:5997996462",
+        "in:5991319463"
+      ]
+    },
+    {
+      "dimension": "Responsibilities",
+      "finding": "Recurring responsibility excerpts: analyze financial data (1/19); analyzing large datasets (1/19); automating workflows (1/19); building insightful dashboards (1/19); delivering actionable insights (1/19)",
+      "confidence": "Low",
+      "postings": 5,
+      "evidence_ids": [
+        "in:6000805227",
+        "in:5998138358",
+        "in:5997996462",
+        "in:5996767200",
+        "in:5991319463"
+      ]
+    },
+    {
+      "dimension": "Skills",
+      "finding": "Skill frequency across all relevant ads: Power BI: 2/19 (10.5%); SQL: 2/19 (10.5%); advanced excel: 1/19 (5.3%); analytics: 1/19 (5.3%); automation: 1/19 (5.3%); credit risk: 1/19 (5.3%); data analysis: 1/19 (5.3%); data analytics: 1/19 (5.3%); data engineering concepts: 1/19 (5.3%); data modelling: 1/19 (5.3%)",
+      "confidence": "Low",
+      "postings": 19,
+      "evidence_ids": [
+        "in:6001461608",
+        "in:6001429083",
+        "in:6000817528",
+        "in:6000805333",
+        "in:6000805227",
+        "in:6000804540",
+        "in:5998138358",
+        "in:5997996462",
+        "in:5996767200",
+        "in:5996252513",
+        "in:5995666089",
+        "in:5994548741",
+        "in:5993508417",
+        "in:5993356835",
+        "in:5991319463",
+        "in:5990729497",
+        "in:5990723811",
+        "in:5989783492",
+        "in:5987239980"
+      ]
+    }
+  ],
+  "recommendations": {
+    "title": "Data Analyst",
+    "salary": {
+      "currency": "INR",
+      "period": "annual",
+      "p25": 1450000.0,
+      "median": 1450000.0,
+      "p75": 1450000.0,
+      "count": 1
+    },
+    "top_skills": [
+      "Power BI",
+      "SQL",
+      "advanced excel",
+      "analytics",
+      "automation"
+    ]
+  },
+  "hiring_outlook": {
+    "label": "Competitive",
+    "reason": "Provisional planning baseline: sampled ads alone cannot establish candidate supply or time-to-hire; low volume does not establish favourable conditions."
+  },
+  "run_notes": {
+    "source": "The Adzuna API",
+    "as_of": "2026-12-13T04:12:17.788495+00:00",
+    "request": {
+      "role": "Data Analyst",
+      "location": "Bangalore",
+      "country": "in",
+      "seniority": "",
+      "arrangement": "any",
+      "currency": "",
+      "days": 30,
+      "must_have": [],
+      "questions": []
+    },
+    "questions_and_answers": [],
+    "plan": {
+      "titles": [
+        "Data Analyst",
+        "Business Data Analyst",
+        "Data Analytics Specialist",
+        "Data Insights Analyst",
+        "Junior Data Analyst"
+      ],
+      "location": "Bangalore",
+      "country": "in",
+      "days": 90,
+      "target": 50
+    },
+    "searches": [
+      {
+        "title": "Data Analyst",
+        "location": "Bangalore",
+        "country": "in",
+        "days": 30,
+        "page": 1,
+        "returned": 50,
+        "provider_count": 197
+      },
+      {
+        "title": "Data Analyst",
+        "location": "Bangalore",
+        "country": "in",
+        "days": 60,
+        "page": 1,
+        "returned": 50,
+        "provider_count": 291
+      },
+      {
+        "title": "Data Analyst",
+        "location": "Bangalore",
+        "country": "in",
+        "days": 60,
+        "page": 2,
+        "returned": 50,
+        "provider_count": 291
+      },
+      {
+        "title": "Business Data Analyst",
+        "location": "Bangalore",
+        "country": "in",
+        "days": 60,
+        "page": 1,
+        "returned": 50,
+        "provider_count": 84
+      },
+      {
+        "title": "Data Analytics Specialist",
+        "location": "Bangalore",
+        "country": "in",
+        "days": 90,
+        "page": 1,
+        "returned": 12,
+        "provider_count": 12
+      }
+    ],
+    "postings_retrieved": 129,
+    "postings_assessed": 119,
+    "postings_analysed": 19,
+    "retries": 2,
+    "assumptions": [
+      "Tool-selection model failed; bounded exact-title fallback attempted.",
+      "No executable model tool call; deterministic search fallback used.",
+      "Batch returned 0/10 unique IDs; missing judgments excluded.",
+      "Target 50 not reached; 19 relevant ads after 2 broadening retries.",
+      "Salary: advertised bounds only, both required; midpoint per posting, linear quartiles. Hourly full-time rates use 2,080 hours/year; weekly ×52; monthly ×12.",
+      "Ad snippets can omit skills and pay. Search counts are sampled, not census totals. Hiring outlook is a provisional demand-only proxy; no candidate supply or time-to-hire data.",
+      "Unknown work mode and unclassified skills remain unknown. Job ad activity/expiry is not independently verified. Required/preferred extraction requires explicit wording in the same quote.",
+      "Duplicate IDs and identical normalized title/company/location/snippet are collapsed; reposts with changed content may remain."
+    ],
+    "llm_provider": "gemini",
+    "llm_model": "gemini-3.5-flash-lite"
+  },
+  "evidence": [
+    {
+      "id": "in:6001461608",
+      "title": "Data Analyst",
+      "company": "Cisco",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-12T22:34:04Z",
+      "url": "https://www.adzuna.in/details/6001461608?utm_medium=api&utm_source=d7057f8c",
+      "skills": [],
+      "required": [],
+      "preferred": [],
+      "work_mode": "unknown",
+      "work_quote": "",
+      "qualifications": [],
+      "responsibilities": [],
+      "skill_quotes": {},
+      "salary_annual_midpoint": null,
+      "disclosed": false
+    },
+    {
+      "id": "in:6001429083",
+      "title": "Senior Analyst/Associate - Data Analyst",
+      "company": "Future Standard",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-12T22:10:19Z",
+      "url": "https://www.adzuna.in/details/6001429083?utm_medium=api&utm_source=d7057f8c",
+      "skills": [],
+      "required": [],
+      "preferred": [],
+      "work_mode": "unknown",
+      "work_quote": "",
+      "qualifications": [],
+      "responsibilities": [],
+      "skill_quotes": {},
+      "salary_annual_midpoint": null,
+      "disclosed": false
+    },
+    {
+      "id": "in:6000817528",
+      "title": "Market Analyst",
+      "company": "Veralto",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-12T12:47:57Z",
+      "url": "https://www.adzuna.in/details/6000817528?utm_medium=api&utm_source=d7057f8c",
+      "skills": [],
+      "required": [],
+      "preferred": [],
+      "work_mode": "unknown",
+      "work_quote": "",
+      "qualifications": [],
+      "responsibilities": [],
+      "skill_quotes": {},
+      "salary_annual_midpoint": null,
+      "disclosed": false
+    },
+    {
+      "id": "in:6000805333",
+      "title": "Clinical Data Analyst II",
+      "company": "Labcorp",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-12T12:46:18Z",
+      "url": "https://www.adzuna.in/details/6000805333?utm_medium=api&utm_source=d7057f8c",
+      "skills": [],
+      "required": [],
+      "preferred": [],
+      "work_mode": "unknown",
+      "work_quote": "",
+      "qualifications": [],
+      "responsibilities": [],
+      "skill_quotes": {},
+      "salary_annual_midpoint": null,
+      "disclosed": false
+    },
+    {
+      "id": "in:6000805227",
+      "title": "Data Analyst",
+      "company": "Kyndryl",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-12T12:46:17Z",
+      "url": "https://www.adzuna.in/details/6000805227?utm_medium=api&utm_source=d7057f8c",
+      "skills": [
+        "Python",
+        "SQL",
+        "automation",
+        "credit risk",
+        "data analytics",
+        "pl/sql",
+        "pyspark",
+        "risk analytics",
+        "sas"
+      ],
+      "required": [],
+      "preferred": [],
+      "work_mode": "unknown",
+      "work_quote": "",
+      "qualifications": [],
+      "responsibilities": [
+        "analyzing large datasets",
+        "automating workflows",
+        "developing risk controls",
+        "generating actionable insights",
+        "supporting regulatory reporting"
+      ],
+      "skill_quotes": {
+        "Risk Analytics": "Risk Analytics",
+        "Credit Risk": "Credit Risk",
+        "Data Analytics": "Data Analytics",
+        "Automation": "Automation",
+        "SQL": "SQL",
+        "PL/SQL": "PL/SQL",
+        "Python": "Python",
+        "SAS": "SAS",
+        "PySpark": "PySpark"
+      },
+      "salary_annual_midpoint": null,
+      "disclosed": false
+    },
+    {
+      "id": "in:6000804540",
+      "title": "Data Analyst",
+      "company": "Insight Global",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-12T12:46:12Z",
+      "url": "https://www.adzuna.in/details/6000804540?utm_medium=api&utm_source=d7057f8c",
+      "skills": [],
+      "required": [],
+      "preferred": [],
+      "work_mode": "unknown",
+      "work_quote": "",
+      "qualifications": [],
+      "responsibilities": [],
+      "skill_quotes": {},
+      "salary_annual_midpoint": null,
+      "disclosed": false
+    },
+    {
+      "id": "in:5998138358",
+      "title": "AML/KYC Management Information (MI) & Reporting - Senior Associate",
+      "company": "State Street",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-10T22:28:12Z",
+      "url": "https://www.adzuna.in/details/5998138358?utm_medium=api&utm_source=d7057f8c",
+      "skills": [
+        "Power BI",
+        "advanced excel",
+        "data analysis"
+      ],
+      "required": [],
+      "preferred": [],
+      "work_mode": "unknown",
+      "work_quote": "",
+      "qualifications": [],
+      "responsibilities": [
+        "support AML/KYC Management Information (MI), data analytics, dashboard development and reporting automation"
+      ],
+      "skill_quotes": {
+        "Power BI": "strong technical expertise in Power BI",
+        "advanced Excel": "advanced Excel",
+        "data analysis": "data analysis"
+      },
+      "salary_annual_midpoint": null,
+      "disclosed": false
+    },
+    {
+      "id": "in:5997996462",
+      "title": "Senior Data Analyst",
+      "company": "Scripbox",
+      "location": "Richmond Town, Bangalore",
+      "created": "2026-12-10T20:50:04Z",
+      "url": "https://www.adzuna.in/details/5997996462?utm_medium=api&utm_source=d7057f8c",
+      "skills": [],
+      "required": [],
+      "preferred": [],
+      "work_mode": "unknown",
+      "work_quote": "",
+      "qualifications": [
+        "Experience Required: 5 to 8 years"
+      ],
+      "responsibilities": [
+        "building insightful dashboards",
+        "delivering actionable insights",
+        "developing data pipelines"
+      ],
+      "skill_quotes": {},
+      "salary_annual_midpoint": 1450000.0,
+      "disclosed": true
+    },
+    {
+      "id": "in:5996767200",
+      "title": "Senior Data Analyst",
+      "company": "Smiths Detection",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-10T07:20:23Z",
+      "url": "https://www.adzuna.in/details/5996767200?utm_medium=api&utm_source=d7057f8c",
+      "skills": [
+        "Power BI",
+        "SQL",
+        "analytics",
+        "data engineering concepts",
+        "data modelling"
+      ],
+      "required": [],
+      "preferred": [],
+      "work_mode": "unknown",
+      "work_quote": "",
+      "qualifications": [],
+      "responsibilities": [
+        "Design, develop, and maintain enterprise-scale Power BI dashboards and reporting solutions."
+      ],
+      "skill_quotes": {
+        "SQL": "The role requires expertise in SQL, Power BI, data modelling,analytics, and data engineering concepts.",
+        "Power BI": "The role requires expertise in SQL, Power BI, data modelling,analytics, and data engineering concepts.",
+        "data modelling": "The role requires expertise in SQL, Power BI, data modelling,analytics, and data engineering concepts.",
+        "analytics": "The role requires expertise in SQL, Power BI, data modelling,analytics, and data engineering concepts.",
+        "data engineering concepts": "The role requires expertise in SQL, Power BI, data modelling,analytics, and data engineering concepts."
+      },
+      "salary_annual_midpoint": null,
+      "disclosed": false
+    },
+    {
+      "id": "in:5996252513",
+      "title": "Data Analyst II",
+      "company": "MiQ",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-09T22:13:58Z",
+      "url": "https://www.adzuna.in/details/5996252513?utm_medium=api&utm_source=d7057f8c",
+      "skills": [],
+      "required": [],
+      "preferred": [],
+      "work_mode": "unknown",
+      "work_quote": "",
+      "qualifications": [],
+      "responsibilities": [],
+      "skill_quotes": {},
+      "salary_annual_midpoint": null,
+      "disclosed": false
+    },
+    {
+      "id": "in:5995666089",
+      "title": "Data Analyst",
+      "company": "Danaher Corporation",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-09T12:44:10Z",
+      "url": "https://www.adzuna.in/details/5995666089?utm_medium=api&utm_source=d7057f8c",
+      "skills": [],
+      "required": [],
+      "preferred": [],
+      "work_mode": "unknown",
+      "work_quote": "",
+      "qualifications": [],
+      "responsibilities": [],
+      "skill_quotes": {},
+      "salary_annual_midpoint": null,
+      "disclosed": false
+    },
+    {
+      "id": "in:5994548741",
+      "title": "Senior Data Analyst",
+      "company": "7-Eleven Global Solution Center – India",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-08T18:22:15Z",
+      "url": "https://www.adzuna.in/details/5994548741?utm_medium=api&utm_source=d7057f8c",
+      "skills": [],
+      "required": [],
+      "preferred": [],
+      "work_mode": "unknown",
+      "work_quote": "",
+      "qualifications": [],
+      "responsibilities": [],
+      "skill_quotes": {},
+      "salary_annual_midpoint": null,
+      "disclosed": false
+    },
+    {
+      "id": "in:5993508417",
+      "title": "Data Analyst-IDI-CSR COE",
+      "company": "Sattva Consulting",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-07T22:08:56Z",
+      "url": "https://www.adzuna.in/details/5993508417?utm_medium=api&utm_source=d7057f8c",
+      "skills": [],
+      "required": [],
+      "preferred": [],
+      "work_mode": "unknown",
+      "work_quote": "",
+      "qualifications": [],
+      "responsibilities": [],
+      "skill_quotes": {},
+      "salary_annual_midpoint": null,
+      "disclosed": false
+    },
+    {
+      "id": "in:5993356835",
+      "title": "Senior Data Analyst, Ingredients (6 Months Fixed Contract)",
+      "company": "Euromonitor",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-07T18:20:57Z",
+      "url": "https://www.adzuna.in/details/5993356835?utm_medium=api&utm_source=d7057f8c",
+      "skills": [],
+      "required": [],
+      "preferred": [],
+      "work_mode": "unknown",
+      "work_quote": "",
+      "qualifications": [],
+      "responsibilities": [],
+      "skill_quotes": {},
+      "salary_annual_midpoint": null,
+      "disclosed": false
+    },
+    {
+      "id": "in:5991319463",
+      "title": "Data Analyst- Finance",
+      "company": "Paytm",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-05T22:11:21Z",
+      "url": "https://www.adzuna.in/details/5991319463?utm_medium=api&utm_source=d7057f8c",
+      "skills": [],
+      "required": [],
+      "preferred": [],
+      "work_mode": "unknown",
+      "work_quote": "",
+      "qualifications": [
+        "prior experience in a Finance team"
+      ],
+      "responsibilities": [
+        "analyze financial data",
+        "track payments performance"
+      ],
+      "skill_quotes": {},
+      "salary_annual_midpoint": null,
+      "disclosed": false
+    },
+    {
+      "id": "in:5990729497",
+      "title": "Consultant - Environmental",
+      "company": "WSP USA",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-05T12:46:17Z",
+      "url": "https://www.adzuna.in/details/5990729497?utm_medium=api&utm_source=d7057f8c",
+      "skills": [],
+      "required": [],
+      "preferred": [],
+      "work_mode": "unknown",
+      "work_quote": "",
+      "qualifications": [],
+      "responsibilities": [],
+      "skill_quotes": {},
+      "salary_annual_midpoint": null,
+      "disclosed": false
+    },
+    {
+      "id": "in:5990723811",
+      "title": "Senior Data Analyst",
+      "company": "Epsilon",
+      "location": "Ramakrishna Hegde Nagar, Bangalore",
+      "created": "2026-12-05T12:41:12Z",
+      "url": "https://www.adzuna.in/details/5990723811?utm_medium=api&utm_source=d7057f8c",
+      "skills": [],
+      "required": [],
+      "preferred": [],
+      "work_mode": "unknown",
+      "work_quote": "",
+      "qualifications": [],
+      "responsibilities": [],
+      "skill_quotes": {},
+      "salary_annual_midpoint": null,
+      "disclosed": false
+    },
+    {
+      "id": "in:5989783492",
+      "title": "Data Analyst",
+      "company": "India’s first online school",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-04T22:07:50Z",
+      "url": "https://www.adzuna.in/details/5989783492?utm_medium=api&utm_source=d7057f8c",
+      "skills": [],
+      "required": [],
+      "preferred": [],
+      "work_mode": "on-site",
+      "work_quote": "Location: Onsite - Bengaluru, Karnataka",
+      "qualifications": [],
+      "responsibilities": [],
+      "skill_quotes": {},
+      "salary_annual_midpoint": null,
+      "disclosed": false
+    },
+    {
+      "id": "in:5987239980",
+      "title": "Data Analyst",
+      "company": "ascendion",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-03T09:43:44Z",
+      "url": "https://www.adzuna.in/details/5987239980?utm_medium=api&utm_source=d7057f8c",
+      "skills": [],
+      "required": [],
+      "preferred": [],
+      "work_mode": "unknown",
+      "work_quote": "",
+      "qualifications": [],
+      "responsibilities": [],
+      "skill_quotes": {},
+      "salary_annual_midpoint": null,
+      "disclosed": false
+    }
+  ]
+}

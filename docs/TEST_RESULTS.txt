@@ -1,0 +1,11 @@
+V4 local validation (2026-12-13)
+
+Executed: .\.venv\Scripts\python.exe -m pytest -q -rs
+47 passed, 0 skipped, 0 failed (Python 3.13.1).
+
+Verified locally:
+- Unit tests: salary normalization, deduplication, aliases, normalized quote matching, clock-skew tolerance, confidence, malformed responses, HTTP retries and redaction, empty and 225-ad aggregation, provider selection (including Gemini Vertex AI opt-in), safe links, chat helpers, work-mode/skill evidence checks, explicit must-have filters, report filtering and recalculation, unchanged metrics on rewrite, memory namespace/reset, bounded approval edit normalization, PDF generation.
+- Framework integration: real LangGraph StateGraph checkpoints, interrupt()/Command(resume=...) pause-resume, parallel Send batching, batch bisection, blocked short-circuit, sanitized LLMCallError handling, SQLite Store persistence, Streamlit AppTest UI rendering/callbacks.
+- Live API runs (Gemini gemini-3.5-flash-lite + Adzuna API):
+  - samples/clear_live ("Data Analyst, Bangalore", --target 50): completed without clarification pause (119 postings assessed, 19 relevant ads, 1 usable annual INR salary midpoint).
+  - samples/ambiguous_live ("Engineer, Texas", --target 50): paused for clarification, resumed on the same thread with "Software Engineer in Austin, Texas, USA" (73 postings assessed, 52 relevant ads, 17 usable annual USD salary midpoints).

@@ -1,0 +1,385 @@
+{
+  "summary": [
+    "8 relevant unique job ads were identified for Software Engineer in Austin, Texas.",
+    "6 ads support an annual salary calculation; the competitive outlook is provisional because candidate supply is unmeasured."
+  ],
+  "insights": [
+    {
+      "dimension": "Demand & volume",
+      "finding": "8 relevant unique sampled ads in a 90-day search window; 8 dated within the last 30 days. This is not the total number of open jobs.",
+      "confidence": "Low",
+      "postings": 8,
+      "evidence_ids": [
+        "fixture:us:001",
+        "fixture:us:002",
+        "fixture:us:003",
+        "fixture:us:004",
+        "fixture:us:005",
+        "fixture:us:006",
+        "fixture:us:007",
+        "fixture:us:008"
+      ]
+    },
+    {
+      "dimension": "Demand & volume",
+      "finding": "Top named employers: Fictional Employer 1 (2), Fictional Employer 2 (1), Fictional Employer 3 (1), Fictional Employer 4 (1), Fictional Employer 5 (1).",
+      "confidence": "Low",
+      "postings": 8,
+      "evidence_ids": [
+        "fixture:us:001",
+        "fixture:us:002",
+        "fixture:us:003",
+        "fixture:us:004",
+        "fixture:us:005",
+        "fixture:us:006",
+        "fixture:us:007",
+        "fixture:us:008"
+      ]
+    },
+    {
+      "dimension": "Compensation",
+      "finding": "6 of 8 postings (75.0%) have at least one non-predicted salary bound.",
+      "confidence": "Low",
+      "postings": 8,
+      "evidence_ids": [
+        "fixture:us:001",
+        "fixture:us:002",
+        "fixture:us:003",
+        "fixture:us:004",
+        "fixture:us:005",
+        "fixture:us:006",
+        "fixture:us:007",
+        "fixture:us:008"
+      ]
+    },
+    {
+      "dimension": "Compensation",
+      "finding": "Annual USD median 115,500.00; middle 50% 105,875.00–125,125.00; based on 6 usable advertised salary midpoints.",
+      "confidence": "Low",
+      "postings": 6,
+      "evidence_ids": [
+        "fixture:us:002",
+        "fixture:us:003",
+        "fixture:us:004",
+        "fixture:us:006",
+        "fixture:us:007",
+        "fixture:us:008"
+      ]
+    },
+    {
+      "dimension": "Skills",
+      "finding": "Most requested supported skills: AWS (8), Python (8), PostgreSQL (3).",
+      "confidence": "Low",
+      "postings": 8,
+      "evidence_ids": [
+        "fixture:us:001",
+        "fixture:us:002",
+        "fixture:us:003",
+        "fixture:us:004",
+        "fixture:us:005",
+        "fixture:us:006",
+        "fixture:us:007",
+        "fixture:us:008"
+      ]
+    },
+    {
+      "dimension": "Work arrangements",
+      "finding": "remote: 0/8 (0.0%); hybrid: 0/8 (0.0%); on-site: 0/8 (0.0%); unknown: 8/8 (100.0%)",
+      "confidence": "Low",
+      "postings": 8,
+      "evidence_ids": [
+        "fixture:us:001",
+        "fixture:us:002",
+        "fixture:us:003",
+        "fixture:us:004",
+        "fixture:us:005",
+        "fixture:us:006",
+        "fixture:us:007",
+        "fixture:us:008"
+      ]
+    },
+    {
+      "dimension": "Skills",
+      "finding": "Explicitly required skills: not established in available snippets.",
+      "confidence": "Low",
+      "postings": 0,
+      "evidence_ids": []
+    },
+    {
+      "dimension": "Skills",
+      "finding": "Explicitly preferred skills: not established in available snippets.",
+      "confidence": "Low",
+      "postings": 0,
+      "evidence_ids": []
+    },
+    {
+      "dimension": "Qualifications",
+      "finding": "Recurring qualification excerpts: not established in available snippets.",
+      "confidence": "Low",
+      "postings": 0,
+      "evidence_ids": []
+    },
+    {
+      "dimension": "Responsibilities",
+      "finding": "Recurring responsibility excerpts: not established in available snippets.",
+      "confidence": "Low",
+      "postings": 0,
+      "evidence_ids": []
+    },
+    {
+      "dimension": "Skills",
+      "finding": "Skill frequency across all relevant ads: AWS: 8/8 (100.0%); Python: 8/8 (100.0%); PostgreSQL: 3/8 (37.5%)",
+      "confidence": "Low",
+      "postings": 8,
+      "evidence_ids": [
+        "fixture:us:001",
+        "fixture:us:002",
+        "fixture:us:003",
+        "fixture:us:004",
+        "fixture:us:005",
+        "fixture:us:006",
+        "fixture:us:007",
+        "fixture:us:008"
+      ]
+    }
+  ],
+  "recommendations": {
+    "title": "Software Engineer",
+    "salary": {
+      "currency": "USD",
+      "period": "annual",
+      "p25": 105875.0,
+      "median": 115500.0,
+      "p75": 125125.0,
+      "count": 6
+    },
+    "top_skills": [
+      "AWS",
+      "Python",
+      "PostgreSQL"
+    ]
+  },
+  "hiring_outlook": {
+    "label": "Competitive",
+    "reason": "Provisional planning baseline: sampled ads alone cannot establish candidate supply or time-to-hire; low volume does not establish favourable conditions."
+  },
+  "run_notes": {
+    "source": "SYNTHETIC FIXTURE — NOT REAL JOB POSTINGS OR A LIVE GRAPH RUN",
+    "as_of": "2026-12-12T00:00:00+00:00",
+    "request": {
+      "role": "Software Engineer",
+      "location": "Austin, Texas",
+      "country": "us",
+      "seniority": "",
+      "arrangement": "any",
+      "currency": "USD",
+      "days": 30,
+      "must_have": [],
+      "questions": []
+    },
+    "questions_and_answers": [
+      {
+        "questions": [
+          "Which engineering discipline?",
+          "Which Texas city, or statewide Texas?"
+        ],
+        "answer": "Software Engineer in Austin, Texas, USA."
+      }
+    ],
+    "plan": {
+      "titles": [
+        "Software Engineer"
+      ],
+      "location": "Austin, Texas",
+      "country": "us",
+      "days": 90,
+      "target": 25
+    },
+    "searches": [],
+    "postings_retrieved": 8,
+    "postings_assessed": 8,
+    "postings_analysed": 8,
+    "retries": 2,
+    "assumptions": [
+      "Illustrative numbers only; not suitable for hiring decisions. Clarifications and retrieval were simulated.",
+      "Target 25 not reached; 8 relevant ads after 2 broadening retries.",
+      "Salary: advertised bounds only, both required; midpoint per posting, linear quartiles. Hourly full-time rates use 2,080 hours/year; weekly ×52; monthly ×12.",
+      "Ad snippets can omit skills and pay. Search counts are sampled, not census totals. Hiring outlook is a provisional demand-only proxy; no candidate supply or time-to-hire data.",
+      "Unknown work mode and unclassified skills remain unknown. Job ad activity/expiry is not independently verified. Required/preferred extraction requires explicit wording in the same quote.",
+      "Duplicate IDs and identical normalized title/company/location/snippet are collapsed; reposts with changed content may remain."
+    ]
+  },
+  "evidence": [
+    {
+      "id": "fixture:us:001",
+      "title": "Software Engineer",
+      "company": "Fictional Employer 1",
+      "location": "Austin, Texas",
+      "created": "2026-12-12T00:00:00+00:00",
+      "url": "",
+      "skills": [
+        "Python",
+        "AWS",
+        "PostgreSQL"
+      ],
+      "required": [],
+      "preferred": [],
+      "work_mode": "unknown",
+      "work_quote": "",
+      "qualifications": [],
+      "responsibilities": [],
+      "skill_quotes": {},
+      "salary_annual_midpoint": null,
+      "disclosed": false
+    },
+    {
+      "id": "fixture:us:002",
+      "title": "Software Engineer",
+      "company": "Fictional Employer 2",
+      "location": "Austin, Texas",
+      "created": "2026-12-11T00:00:00+00:00",
+      "url": "",
+      "skills": [
+        "Python",
+        "AWS"
+      ],
+      "required": [],
+      "preferred": [],
+      "work_mode": "unknown",
+      "work_quote": "",
+      "qualifications": [],
+      "responsibilities": [],
+      "skill_quotes": {},
+      "salary_annual_midpoint": 99000.0,
+      "disclosed": true
+    },
+    {
+      "id": "fixture:us:003",
+      "title": "Software Engineer",
+      "company": "Fictional Employer 3",
+      "location": "Austin, Texas",
+      "created": "2026-12-10T00:00:00+00:00",
+      "url": "",
+      "skills": [
+        "Python",
+        "AWS"
+      ],
+      "required": [],
+      "preferred": [],
+      "work_mode": "unknown",
+      "work_quote": "",
+      "qualifications": [],
+      "responsibilities": [],
+      "skill_quotes": {},
+      "salary_annual_midpoint": 104500.0,
+      "disclosed": true
+    },
+    {
+      "id": "fixture:us:004",
+      "title": "Software Engineer",
+      "company": "Fictional Employer 4",
+      "location": "Austin, Texas",
+      "created": "2026-12-09T00:00:00+00:00",
+      "url": "",
+      "skills": [
+        "Python",
+        "AWS",
+        "PostgreSQL"
+      ],
+      "required": [],
+      "preferred": [],
+      "work_mode": "unknown",
+      "work_quote": "",
+      "qualifications": [],
+      "responsibilities": [],
+      "skill_quotes": {},
+      "salary_annual_midpoint": 110000.0,
+      "disclosed": true
+    },
+    {
+      "id": "fixture:us:005",
+      "title": "Software Engineer",
+      "company": "Fictional Employer 5",
+      "location": "Austin, Texas",
+      "created": "2026-12-08T00:00:00+00:00",
+      "url": "",
+      "skills": [
+        "Python",
+        "AWS"
+      ],
+      "required": [],
+      "preferred": [],
+      "work_mode": "unknown",
+      "work_quote": "",
+      "qualifications": [],
+      "responsibilities": [],
+      "skill_quotes": {},
+      "salary_annual_midpoint": null,
+      "disclosed": false
+    },
+    {
+      "id": "fixture:us:006",
+      "title": "Software Engineer",
+      "company": "Fictional Employer 6",
+      "location": "Austin, Texas",
+      "created": "2026-12-07T00:00:00+00:00",
+      "url": "",
+      "skills": [
+        "Python",
+        "AWS"
+      ],
+      "required": [],
+      "preferred": [],
+      "work_mode": "unknown",
+      "work_quote": "",
+      "qualifications": [],
+      "responsibilities": [],
+      "skill_quotes": {},
+      "salary_annual_midpoint": 121000.0,
+      "disclosed": true
+    },
+    {
+      "id": "fixture:us:007",
+      "title": "Software Engineer",
+      "company": "Fictional Employer 7",
+      "location": "Austin, Texas",
+      "created": "2026-12-06T00:00:00+00:00",
+      "url": "",
+      "skills": [
+        "Python",
+        "AWS",
+        "PostgreSQL"
+      ],
+      "required": [],
+      "preferred": [],
+      "work_mode": "unknown",
+      "work_quote": "",
+      "qualifications": [],
+      "responsibilities": [],
+      "skill_quotes": {},
+      "salary_annual_midpoint": 126500.0,
+      "disclosed": true
+    },
+    {
+      "id": "fixture:us:008",
+      "title": "Software Engineer",
+      "company": "Fictional Employer 1",
+      "location": "Austin, Texas",
+      "created": "2026-12-05T00:00:00+00:00",
+      "url": "",
+      "skills": [
+        "Python",
+        "AWS"
+      ],
+      "required": [],
+      "preferred": [],
+      "work_mode": "unknown",
+      "work_quote": "",
+      "qualifications": [],
+      "responsibilities": [],
+      "skill_quotes": {},
+      "salary_annual_midpoint": 132000.0,
+      "disclosed": true
+    }
+  ]
+}
