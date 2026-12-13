@@ -74,7 +74,10 @@ def build_graph(model, jobs, *, checkpointer=None, target=100, source='The Adzun
             for name,code in COUNTRY_ALIASES.items():
                 if code and re.search(r'\b'+re.escape(name)+r'\b', history_text):
                     req.country=code; break
-        if not req.currency: req.currency=s.get('preferences',{}).get('currency','')
+        prefs=s.get('preferences',{})
+        if not req.currency: req.currency=prefs.get('currency','')
+        if req.arrangement=='any' and prefs.get('arrangement') in ('remote','hybrid','on-site'): req.arrangement=prefs['arrangement']
+        if not req.seniority and prefs.get('seniority'): req.seniority=prefs['seniority']
         generic_roles={'engineer','developer','analyst','manager','specialist','consultant'}
         optional_q=('seniority','experience','arrangement','work mode','remote','hybrid','on-site','currency','salary','compensation','skill','tool','technolog','date range','days')
         questions=list(dict.fromkeys(q[:250] for q in req.questions if q.strip()))

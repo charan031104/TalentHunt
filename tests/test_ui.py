@@ -88,3 +88,17 @@ def test_inline_bubble_clarification_and_plan_edits(monkeypatch):
     next(b for b in app.button if b.label=='Approve & run search').click().run()
     assert not app.exception and instances[0].answers[-1]=='Approve'
     assert any('Research complete.' in t.value for t in app.text)
+
+def test_sidebar_preferences_table_and_clear_controls(monkeypatch):
+    monkeypatch.setenv('SCOUT_PERSIST_PREFERENCES','false')
+    app=AppTest.from_file(str(ROOT/'app.py'),default_timeout=30).run()
+    assert not app.exception
+    assert not any('Your AI research partner' in m.value for m in app.markdown)
+    app.chat_input[0].set_value('Remember currency INR').run()
+    app.chat_input[0].set_value('Remember work mode remote').run()
+    assert not app.exception and len(app.sidebar.dataframe)==1
+    next(b for b in app.sidebar.button if b.label=='Clear Currency').click().run()
+    assert not app.exception and len(app.sidebar.dataframe)==1
+    assert not any(b.label=='Clear Currency' for b in app.sidebar.button)
+    next(b for b in app.sidebar.button if b.label=='Clear all preferences').click().run()
+    assert not app.exception and len(app.sidebar.dataframe)==0

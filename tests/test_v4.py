@@ -64,6 +64,9 @@ class Store:
 def test_memory_preference_isolation_and_reset():
     store=Store(); a=Preferences(store,'a'); b=Preferences(store,'b'); assert memory_command('Always show salaries in INR and annual LPA')==('save','INR')
     a.apply(memory_command('Remember currency INR')); assert Preferences(store,'a').get()=={'currency':'INR'} and b.get()=={}
+    a.apply(memory_command('Remember work mode remote')); a.apply(memory_command('Remember seniority senior'))
+    assert Preferences(store,'a').get()=={'currency':'INR','arrangement':'remote','seniority':'senior'}
+    a.apply(('delete','currency')); assert Preferences(store,'a').get()=={'arrangement':'remote','seniority':'senior'}
     a.apply(memory_command('Reset preferences')); assert a.get()=={}
     assert memory_command('Remember password abc') is None
 

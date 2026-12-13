@@ -33,9 +33,9 @@ st.markdown('''<style>
 [data-testid="stText"] {white-space:pre-wrap; overflow-wrap:anywhere;}
 .stButton button,.stDownloadButton button,.stFormSubmitButton button {border-radius:9px; font-weight:600; min-height:43px;}
 [data-testid="stTabs"] button {font-weight:600;}
-.studio-hero {padding:32px 34px; border-radius:21px; background:linear-gradient(118deg,#102D3D 5%,#13565C 75%,#0A817A); color:#fff; margin-bottom:12px; position:relative; overflow:hidden;}
-.studio-hero:after {content:""; position:absolute; width:220px;height:220px; right: -45px; top:-70px; border:1px solid #ffffff35; border-radius:50%; box-shadow:0 0 0 28px #ffffff0d,0 0 0 57px #ffffff0b; pointer-events:none;}
-.studio-hero h1 {font-size:clamp(1.7rem,4vw,2.7rem);line-height:1.15; color:#fff; letter-spacing:-.045em; margin:12px 0; padding:0; max-width:780px;}
+.studio-hero {padding:14px 22px; border-radius:14px; background:linear-gradient(118deg,#102D3D 5%,#13565C 75%,#0A817A); color:#fff; margin-bottom:10px; position:relative; overflow:hidden;}
+.studio-hero:after {content:""; position:absolute; width:130px;height:130px; right: -30px; top:-45px; border:1px solid #ffffff35; border-radius:50%; box-shadow:0 0 0 18px #ffffff0d,0 0 0 36px #ffffff0b; pointer-events:none;}
+.studio-hero h1 {font-size:clamp(1.2rem,2.4vw,1.55rem);line-height:1.2; color:#fff; letter-spacing:-.035em; margin:4px 0 0; padding:0; max-width:780px;}
 .studio-hero p {color:#D7E9EB; font-size:1rem; max-width:690px; margin:0;}
 .eyebrow {font-size:.72rem; font-weight:700; letter-spacing:.16em; color:#9DDDD5;}
 [data-testid="stChatMessage"] {background:#fff;border:1px solid #DDE6EC;border-radius:15px;padding:14px 15px;}
@@ -231,18 +231,24 @@ with st.sidebar:
     st.markdown('<div class="brand">◈ Talent Scout Studio</div>',unsafe_allow_html=True)
     st.caption('Talent market intelligence')
     st.button('＋ New research',on_click=reset,use_container_width=True,type='primary')
-    st.divider(); st.caption('RECENT RESEARCH · THIS SESSION')
-    if not st.session_state.threads: st.caption('Completed investigations will appear here.')
-    for i,thread in reversed(list(enumerate(st.session_state.threads))):
-        st.button(thread['title'][:80],key=f'history_{i}',on_click=restore,args=(i,),use_container_width=True)
-    st.divider(); st.caption('Evidence-backed research · Real job advertisements')
-    st.caption('Do not enter confidential or personal information.')
+    st.divider(); st.caption('SAVED PREFERENCES')
+    saved_prefs=memory().get()
+    PREF_LABELS={'currency':'Currency','arrangement':'Work mode','seniority':'Seniority'}
+    if not saved_prefs:
+        st.caption('No saved preferences yet. Try "Remember currency INR" or "Remember work mode remote".')
+    else:
+        st.dataframe([{'Preference':PREF_LABELS.get(k,k.title()),'Value':v} for k,v in saved_prefs.items()],hide_index=True,use_container_width=True)
+        for k in list(saved_prefs):
+            if st.button(f'Clear {PREF_LABELS.get(k,k)}',key=f'clear_pref_{k}',use_container_width=True):
+                memory().apply(('delete',k)); st.rerun()
+        if st.button('Clear all preferences',key='clear_all_prefs',use_container_width=True):
+            memory().apply(('reset',None)); st.rerun()
 
 result=st.session_state.result; run=st.session_state.run; failed=st.session_state.busy_failed
 pending=bool(result and result.get('__interrupt__')); pause=result['__interrupt__'][0].value if pending else None
 approval=bool(pause and pause['kind']=='approval'); complete=bool(result and 'brief' in result); terminal=bool(result and not pending and not complete)
 if not result and not failed:
-    st.markdown('''<div class="studio-hero"><div class="eyebrow">TALENT MARKET INTELLIGENCE</div><h1>Hire with evidence,<br>not assumptions.</h1><p>Your AI research partner for compensation, hiring demand and the skills that matter. Describe a role to begin.</p></div>''',unsafe_allow_html=True)
+    st.markdown('''<div class="studio-hero"><div class="eyebrow">TALENT MARKET INTELLIGENCE</div><h1>Hire with evidence, not assumptions.</h1></div>''',unsafe_allow_html=True)
 else:
     st.markdown('<div class="chat-kicker">RESEARCH WORKSPACE</div>',unsafe_allow_html=True)
     workflow(6 if complete else 2 if approval else 1 if pending else 0)
@@ -336,7 +342,7 @@ with right:
             p=pause['plan']; st.text(p['location']+' · '+str(p['days'])+' days'); st.text('Target: '+str(p['target'])+' relevant ads'); st.caption('Reply Approve, Edit titles: …, Edit days: 60, or Edit target: 100.')
     with st.container(border=True):
         st.subheader('What you will receive'); st.markdown('**Market demand** · Job ads and hiring employers.\n\n**Compensation** · Advertised salary benchmarks.\n\n**Skills & work modes** · Evidence from postings.\n\n**Client-ready brief** · Recommendations and source links.')
-    st.caption('Preferences: say “Remember currency INR” or “Reset preferences”. Native salary currency is retained if conversion is unavailable.')
+    st.caption('Preferences: say “Remember currency INR”, “Remember work mode remote”, or manage them in the sidebar. Native salary currency is retained if conversion is unavailable.')
 if complete and not failed:
     st.divider(); report(Brief.model_validate(result['brief']))
     if st.session_state.revisions:
