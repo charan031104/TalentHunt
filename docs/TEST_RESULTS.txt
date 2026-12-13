@@ -1,7 +1,7 @@
 V4 local validation (2026-12-13)
 
 Executed: .\.venv\Scripts\python.exe -m pytest -q -rs
-48 passed, 0 skipped, 0 failed (Python 3.13.1).
+49 passed, 0 skipped, 0 failed (Python 3.13.1).
 
 Verified locally:
 - Unit tests: salary normalization, deduplication, aliases, normalized quote matching, clock-skew tolerance, confidence, malformed responses, HTTP retries and redaction, empty and 225-ad aggregation, provider selection (including Gemini Vertex AI opt-in), safe links, chat helpers, work-mode/skill evidence checks, explicit must-have filters, report filtering and recalculation, unchanged metrics on rewrite, memory namespace/reset, bounded approval edit normalization, PDF generation.

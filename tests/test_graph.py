@@ -118,3 +118,26 @@ def test_batch_bisection_and_blocked_short_circuit():
     graph2=build_graph(FakeModel(),blocked_jobs,target=20,source='SYNTHETIC')
     result2=graph2.invoke({'raw':'Data Analyst, Bangalore'},config('blocked'))
     assert result2['retries']==0 and result2['warnings']
+
+def test_countrywide_any_and_no_duplicate_location_question():
+    class NationwideModel(FakeModel):
+        def with_structured_output(self,schema,**kwargs):
+            base=super().with_structured_output(schema,**kwargs)
+            if schema is not Request: return base
+            class ReqOnly:
+                def invoke(self,messages):
+                    data=json.loads(messages[-1].content)
+                    ans=[x['answer'].lower() for x in data['answers']]
+                    if not ans:
+                        return Request(role='Software Engineer',location='',country='',questions=['Which city or region and country for this software engineer role?'])
+                    if ans[-1]=='india':
+                        return Request(role='Software Engineer',location='',country='in',questions=['Which city in India?'])
+                    return Request(role='Software Engineer',location='',country='',questions=['Which city in India?'])
+            return ReqOnly()
+    graph=build_graph(NationwideModel(),FakeJobs(5),target=5,source='SYNTHETIC'); c=config('nationwide')
+    first=graph.invoke({'raw':'software enginner'},c)
+    assert len(first['__interrupt__'][0].value['questions'])==1
+    second=graph.invoke(Command(resume='India'),c)
+    assert second['__interrupt__'][0].value['questions']==['Which city in India?']
+    done=graph.invoke(Command(resume='any'),c)
+    assert not done.get('__interrupt__') and done['brief']['run_notes']['request']['location']=='India'
