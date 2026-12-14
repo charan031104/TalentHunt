@@ -118,21 +118,13 @@ def add_message(role, text):
 def render_history(history, *, pending=False, approval=False, pause=None):
     for idx, message in enumerate(history):
         with st.chat_message(message['role']):
-            st.text(message['text'])
+            st.text(message['text'].split('Use the inline controls below (or reply')[0].rstrip()
+                    if message['role'] == 'assistant' and message['text'].startswith('Here is my proposed research plan.')
+                    else message['text'])
             if idx == len(history) - 1 and message['role'] == 'assistant' and pending and pause:
                 if approval:
-                    p = pause['plan']
-                    with st.form(key=f'inline_approval_{len(history)}', border=False):
-                        titles_in = st.text_input('Edit title variants (comma-separated)', value=', '.join(p['titles']), max_chars=500)
-                        col_d, col_t = st.columns(2)
-                        days_in = col_d.number_input('Date window (days)', min_value=1, max_value=90, value=int(p['days']), step=1)
-                        target_in = col_t.number_input('Target ads', min_value=1, max_value=300, value=int(p['target']), step=10)
-                        btn_a, btn_e = st.columns(2)
-                        if btn_a.form_submit_button('Approve & run search', type='primary', use_container_width=True):
-                            st.session_state.example_request = 'Approve'
-                        if btn_e.form_submit_button('Apply edits', use_container_width=True):
-                            titles_list = [x.strip()[:120] for x in titles_in.split(',') if x.strip()][:4]
-                            st.session_state.inline_edit = {'titles': titles_list, 'days': int(days_in), 'target': int(target_in)}
+                    from scout.plan_editor import editor
+                    editor(pause, f'plan_{st.session_state.chat_id}_{len(history)}')
                 else:
                     with st.form(key=f'inline_clarify_{len(history)}', border=False):
                         reply_in = st.text_input('Your answer', placeholder='Type your answer here…', max_chars=2000, label_visibility='collapsed')
@@ -346,19 +338,18 @@ with left:
         a,c=st.columns(2)
         a.button('Data Analyst · Bangalore',on_click=set_request,args=('Data Analyst, Bangalore',),use_container_width=True)
         c.button('Engineer · Texas',on_click=set_request,args=('Engineer, Texas',),use_container_width=True)
-    with st.container(height=440,border=True): render_history(st.session_state.history, pending=pending and not failed, approval=approval, pause=pause)
+    with st.container(height="content" if approval else 440,border=True): render_history(st.session_state.history, pending=pending and not failed, approval=approval, pause=pause)
     if failed: st.error('The active run could not continue. Start new research to retry safely.')
     elif pending: st.info('Waiting for plan approval' if approval else 'Waiting for clarification')
     elif terminal: st.warning('Research stopped without a report. Start a new request with a specific role and location.')
     elif complete: st.success('Brief ready · Ask a follow-up or explore the report below.')
-    placeholder='Or type Approve / Edit titles: …' if approval else 'Or reply to the agent here…' if pending else 'Ask a follow-up or refine this brief…' if complete else 'Describe your hiring requirements…'
+    placeholder='Reply to the plan…' if approval else 'Or reply to the agent here…' if pending else 'Ask a follow-up or refine this brief…' if complete else 'Describe your hiring requirements…'
     typed=st.chat_input(placeholder,key='research_chat',max_chars=2000,disabled=failed or terminal)
     inline_edit=st.session_state.pop('inline_edit',None)
     text=typed or st.session_state.pop('example_request',None)
     if (text or (inline_edit and pending and approval)) and not (failed or terminal):
         if inline_edit and pending and approval:
-            titles_preview=', '.join(inline_edit.get('titles') or []) or 'unchanged'
-            add_message('user',f"Edit plan — titles: {titles_preview}; days: {inline_edit['days']}; target: {inline_edit['target']}")
+            add_message('user', 'Update the search plan for this run.')
         else:
             text=text.strip(); add_message('user',text)
         new_run=None
@@ -430,7 +421,7 @@ with right:
             for key, label in PREF_LABELS.items():
                 if req.get(key) and req[key] != 'any':
                     st.text(f'{label}: {req[key]}')
-            p=pause['plan']; st.text(p['location']+' · '+str(p['days'])+' days'); st.text('Target: '+str(p['target'])+' relevant ads'); st.caption('Reply Approve, Edit titles: …, Edit days: 60, or Edit target: 100.')
+            p=pause['plan']; st.text(p['location']+' · '+str(p['days'])+' days'); st.text('Target: '+str(p['target'])+' relevant ads')
     with st.container(border=True):
         st.subheader('What you will receive'); st.markdown('**Market demand** · Job ads and hiring employers.\n\n**Compensation** · Advertised salary benchmarks.\n\n**Skills & work modes** · Evidence from postings.\n\n**Client-ready brief** · Recommendations and source links.')
     st.caption('Preferences: say “Remember currency INR”, “Remember work mode remote”, or manage them in the sidebar. Native salary currency is retained if conversion is unavailable.')

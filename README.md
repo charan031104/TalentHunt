@@ -52,7 +52,7 @@ Open http://localhost:8501. The local app uses Streamlit's native sidebar close/
 ## How to use it
 
 1. Enter `Senior AI Engineer`. Answer the missing location questions. Optional seniority, work arrangement and explicit must-have technologies are respected; unspecified optional filters do not force a pause.
-2. Review the search plan in chat. `Approve` starts retrieval. `Edit titles: AI Engineer, Machine Learning Engineer`, `Edit days: 60` and `Edit target: 100` revise the plan and pause again for approval. Changing role or location before approval requires new research. `Cancel research` cancels a pending run.
+2. Review the search plan in chat. `Approve` starts retrieval. `Edit titles: AI Engineer, Machine Learning Engineer`, `Edit days: 60` and `Edit target: 100` revise the plan and pause again for approval. The inline form also edits the primary role (first title), location, country, seniority, work mode, required skills and currency. Press Enter after each skill. Changed settings apply only to the current run and require a fresh approval before retrieval. `Cancel research` cancels a pending run.
 3. Real ads are fetched, normalized, deduplicated, assessed in batches and summarized. Up to two broadening rounds may expand title variants and the date window up to 90 days; location and role constraints are not intentionally relaxed. The search plan discloses this.
 4. Browse summary, salary quartiles, skills, employers, work-mode distribution, evidence and audit tabs. Export JSON, Markdown or PDF. Use the code-block copy control for Markdown.
 5. Ask `Only show remote roles`, `Exclude jobs without salaries`, `Make the tone more consultative`, `Why is Python ranked first?`, or `Research the same role in Hyderabad instead`. Filtering recomputes the current sample, never reclassifies rejected ads. Scope changes require a new approved run. The original report is saved in the session revision/history list. Report rewriting changes the executive summary only. Unsupported company-size or candidate-supply requests are not guessed.
@@ -136,7 +136,7 @@ Provider controls and credentials are server-side `.env`. No arbitrary web scrap
 
 ## Tests and limitations
 
-Run `python -m pytest -q` from the project root. The local suite passed 56 tests, including conversation recovery, preference persistence, salary conversion and Markdown export. The [earlier validation log](docs/TEST_RESULTS.txt) covers the original 50 tests.
+Run `python -m pytest -q` from the project root. The local suite passed 65 tests, including plan editing, conversation recovery, preference persistence, salary conversion and Markdown export. The [earlier validation log](docs/TEST_RESULTS.txt) covers the original 50 tests.
 
 - Job postings reflect sampled employer demand. Listings may expire, and short descriptions can omit skills or pay.
 - A search can expand its date window. Check the final plan in the run notes.

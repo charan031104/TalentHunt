@@ -20,9 +20,7 @@ def agent_reply(result):
             return ('Here is my proposed research plan.\n\n'
                     f"Titles: {', '.join(p['titles'])}\nLocation: {p['location']} ({p['country'].upper()})\n"
                     f"Date range: {p['days']} days (may broaden to 90 days if sparse)\nTarget: {p['target']} relevant postings\n"
-                    f"Seniority: {pause.get('request',{}).get('seniority') or 'Any'}\nWork mode: {pause.get('request',{}).get('arrangement','any')}\nMust-have skills: {', '.join(pause.get('request',{}).get('must_have',[])) or 'None specified'}\nCurrency: {pause.get('request',{}).get('currency') or 'Native market currency'}\n\n"
-                    'Use the inline controls below (or reply “Approve”, “Edit titles: title 1, title 2”, “Edit days: 60”, or “Edit target: 100”). After an edit I will ask you to approve again. '
-                    'To change the role or location, start a new research thread.')
+                    f"Seniority: {pause.get('request',{}).get('seniority') or 'Any'}\nWork mode: {pause.get('request',{}).get('arrangement','any')}\nMust-have skills: {', '.join(pause.get('request',{}).get('must_have',[])) or 'None specified'}\nCurrency: {pause.get('request',{}).get('currency') or 'Native market currency'}")
         return 'Before I search, could you clarify the following?\n\n' + questions + '\n\nYou can answer in a single message.'
     if 'brief' in result:
         notes = result['brief']['run_notes']
