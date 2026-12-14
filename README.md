@@ -47,7 +47,7 @@ python -m pytest -q
 python -m streamlit run app.py
 ```
 
-Open http://localhost:8501. The local app uses Streamlit's native sidebar close/open controls. The sidebar contains new research, saved preferences and completed session history; no settings, model selector or offline mode. On the opening screen, enter a role and location or choose a starter request.
+Open http://localhost:8501. The local app uses Streamlit's native sidebar close/open controls. The sidebar contains new research, saved preferences and recent conversations; no settings, model selector or offline mode. On the opening screen, enter a role and location or choose a starter request.
 
 ## How to use it
 
@@ -124,13 +124,19 @@ The final follow-up routes run in the application layer, not as a cyclic graph a
 
 Currency, work mode and seniority apply to new searches. The approval screen shows the effective settings. Explicit requests take priority. Clear individual defaults or all preferences in the sidebar.
 
-Local single-user mode saves defaults in ~/.talent-scout-studio/preferences.sqlite. On shared hosts set SCOUT_PERSIST_PREFERENCES=false. Each server session uses an isolated store restored from this browser's site storage on refresh. Anyone using the same browser profile on that site can access these defaults. Clearing site data or closing a private session can remove them. If SQLite cannot open, the UI also uses browser storage. Active research and chat history remain session-only.
+Local single-user mode saves defaults in ~/.talent-scout-studio/preferences.sqlite. On shared hosts set SCOUT_PERSIST_PREFERENCES=false. Each server session uses an isolated store restored from this browser's site storage on refresh. Anyone using the same browser profile on that site can access these defaults. Clearing site data or closing a private session can remove them. If SQLite cannot open, the UI also uses browser storage.
+
+### Conversation history
+
+After each reply the sidebar saves the ten most recently updated chats, including completed reports and revisions, in this browser’s IndexedDB. Select a title to reopen it after refresh. A pending clarification or approval reopens at the human review step on a fresh thread. Reopening does not repeat the search. Waiting for an in-flight request to finish before refreshing avoids losing that turn.
+
+History stays in this browser profile on this site. Anyone with access to that profile can read it. Use the × beside a title to delete the conversation or clear site data to remove all local history. Private browsing and blocked storage can prevent retention. Export important reports before clearing history.
 
 Provider controls and credentials are server-side `.env`. No arbitrary web scraping, filesystem tools or arbitrary URLs can be called by the model. Job descriptions are untrusted, model schemas are validated, output rendered as text, source links restricted to HTTPS, errors sanitized, external tracing disabled in runtime. Source links still lead to external pages and are not independently checked. Local deployment only by default. User text and public snippets go to the configured model; do not input confidential data. No automated fallback to a paid model. Production hosting would need authentication, rate quotas, secret management, a privacy review and dependency/security audit.
 
 ## Tests and limitations
 
-Run `python -m pytest -q` from the project root. The local suite passed 55 tests, including preference persistence, salary conversion and Markdown export. The [earlier validation log](docs/TEST_RESULTS.txt) covers the original 50 tests.
+Run `python -m pytest -q` from the project root. The local suite passed 56 tests, including conversation recovery, preference persistence, salary conversion and Markdown export. The [earlier validation log](docs/TEST_RESULTS.txt) covers the original 50 tests.
 
 - Job postings reflect sampled employer demand. Listings may expire, and short descriptions can omit skills or pay.
 - A search can expand its date window. Check the final plan in the run notes.

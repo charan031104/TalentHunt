@@ -8,6 +8,7 @@ from pathlib import Path
 import streamlit as st
 import plotly.graph_objects as go
 from dotenv import load_dotenv
+from scout.bullets import bullets, points
 from scout.models import Brief
 from scout.analysis import markdown
 from scout.dashboard import dashboard_data, safe_url
@@ -49,7 +50,7 @@ st.markdown('''<style>
 @media(max-width:650px){.block-container{padding:1rem}.studio-hero{padding:22px}.workflow span{min-width:75px}}
 </style>''', unsafe_allow_html=True)
 
-for k,v in {'run':None,'result':None,'busy_failed':False,'history':initial_history(),'example_request':None,'inline_edit':None,'threads':[], 'revisions':[], 'memory_stack':None,'memory_store':None,'memory_user':None}.items():
+for k,v in {'run':None,'result':None,'busy_failed':False,'history':initial_history(),'example_request':None,'inline_edit':None,'chat_id':uuid4().hex, 'revisions':[], 'memory_stack':None,'memory_store':None,'memory_user':None}.items():
     if k not in st.session_state: st.session_state[k]=v
 
 def memory():
@@ -65,20 +66,49 @@ def memory():
         st.session_state.memory_user='local-owner' if not isinstance(store, InMemoryStore) else uuid4().hex
     return Preferences(st.session_state.memory_store,st.session_state.memory_user)
 
-def archive():
-    result=st.session_state.result
-    if result and 'brief' in result:
-        notes=result['brief']['run_notes']; r=notes['request']; title=f"{r['role']} · {r['location']}"
-        st.session_state.threads=(st.session_state.threads+[{'title':title,'result':deepcopy(result),'history':deepcopy(st.session_state.history),'revisions':deepcopy(st.session_state.revisions)}])[-10:]
-
 def reset():
-    archive()
-    run=st.session_state.run
-    if run: run.close()
-    st.session_state.run=None; st.session_state.result=None; st.session_state.busy_failed=False; st.session_state.history=initial_history(); st.session_state.example_request=None; st.session_state.inline_edit=None; st.session_state.revisions=[]
+    run = st.session_state.run
+    if run:
+        run.close()
+    st.session_state.update(run=None, result=None, busy_failed=False, history=initial_history(),
+                            example_request=None, inline_edit=None, revisions=[], chat_id=uuid4().hex)
 
-def restore(index):
-    thread=deepcopy(st.session_state.threads[index]); reset(); st.session_state.result=thread['result']; st.session_state.history=thread['history']; st.session_state.revisions=thread['revisions']
+
+def conversation_sidebar():
+    from scout.history import SCRIPT, STYLE, snapshot, validate_chat
+    state = st.session_state
+    st.divider()
+    st.caption("RECENT CONVERSATIONS")
+    st.caption("Last 10 chats and reports in this browser. Anyone using this profile can reopen them.")
+    widget = st.components.v2.component("scout_history", html='<section class="chats"></section>',
+                                        css=STYLE, js=SCRIPT)
+    save = snapshot(state) if state.pop("save_chat", False) else None
+    event = widget(key="saved_chats", data={"save": save, "active": state.chat_id},
+                   on_selected_change=lambda: None, on_removed_change=lambda: None)
+    if event.removed:
+        if event.removed == state.chat_id:
+            reset()
+        st.rerun()
+    if event.selected:
+        restored = None
+        try:
+            chat = validate_chat(event.selected)
+            result = chat.result or None
+            if chat.pause:
+                from scout.runtime import Run
+                restored = Run(50, store=memory().store, user_id=state.memory_user)
+                result = restored.restore_pause(chat.pause, chat.result)
+        except Exception:
+            if restored:
+                restored.close()
+            st.warning("Could not reopen this conversation. Check the app configuration or start new research.")
+            return
+        reset()
+        state.update(chat_id=chat.id, result=result, run=restored,
+                     history=[m.model_dump() for m in chat.messages],
+                     revisions=[b.model_dump(mode="json") for b in chat.revisions])
+        st.rerun()
+
 
 def set_request(text): st.session_state.example_request=text
 
@@ -148,7 +178,10 @@ def report(b):
                 st.subheader('Evidence-backed insights')
                 for insight in b.insights:
                     st.caption(f'{insight.dimension}  ·  {insight.confidence} confidence  ·  n={insight.postings}')
-                    st.text(insight.finding)
+                    label, items = points(insight.finding)
+                    if label:
+                        st.text(label)
+                    st.text(bullets(items))
                     st.divider()
         with right:
             with st.container(border=True):
@@ -295,6 +328,8 @@ with st.sidebar:
         if st.button('Clear all preferences',key='clear_all_prefs',use_container_width=True):
             memory().apply(('reset',None)); st.rerun()
 
+    conversation_sidebar()
+
 result=st.session_state.result; run=st.session_state.run; failed=st.session_state.busy_failed
 pending=bool(result and result.get('__interrupt__')); pause=result['__interrupt__'][0].value if pending else None
 approval=bool(pause and pause['kind']=='approval'); complete=bool(result and 'brief' in result); terminal=bool(result and not pending and not complete)
@@ -358,7 +393,7 @@ with left:
                         prefs=memory(); new_run=Run(50,store=prefs.store,user_id=st.session_state.memory_user)
                         with st.spinner('Preparing your hiring research…'):
                             output=new_run.start(intent.research_request,True)
-                        archive()
+                        st.session_state.chat_id = uuid4().hex
                         if run: run.close()
                         st.session_state.run=new_run; st.session_state.result=output; st.session_state.revisions=[]; add_message('assistant',agent_reply(output))
                     else: add_message('assistant','I can filter by work arrangement, salary availability, skill or exact employer; explain an insight; or revise the executive-summary tone. Company size and candidate supply are not verified. For a new market, start New research or ask explicitly to research that market.')
@@ -381,6 +416,7 @@ with left:
             else:
                 if pending: st.session_state.busy_failed=True
                 add_message('assistant','Unable to complete that action. Check local setup, model availability, API quota or network connectivity. No provider error details are displayed.')
+        st.session_state.save_chat = True
         st.rerun()
 with right:
     with st.container(border=True):

@@ -39,6 +39,30 @@ class Run:
         if not text.strip() or len(text)>2000: raise ValueError('Enter a request of 1–2,000 characters.')
         self.started=True
         return self._invoke({'raw':text.strip(),'approve_plan':approve,'qa':[],'preferences':self.preferences.get()})
+    def restore_pause(self, kind, saved):
+        """Recreate a human interrupt without replaying model or jobs calls."""
+        from .models import Request, Plan
+        if self.started or kind not in ("clarification", "approval"):
+            raise ValueError("Invalid saved pause")
+        request = Request.model_validate(saved["request"])
+        state = dict(raw=saved["raw"], request=request.model_dump(), qa=saved.get("qa", []),
+                     preferences=Preferences.validated(saved.get("preferences")),
+                     approve_plan=True, as_of=saved["as_of"], source="The Adzuna API")
+        if kind == "approval":
+            state.update(plan=Plan.model_validate(saved["plan"]).model_dump(),
+                         warnings=saved.get("warnings", []), retries=0, postings=[],
+                         judgments={}, searches=[], analysed_batches=0, approval_confirmed=False,
+                         approval_attempts=saved.get("approval_attempts", 0), questions=[])
+            node = "plan"
+        else:
+            state["questions"] = saved["questions"]
+            if not state["questions"] or len(state["qa"]) >= 4:
+                raise ValueError("Invalid clarification")
+            node = "intake"
+        self.graph.update_state(self.config, state, as_node=node)
+        self.started = True
+        return self._invoke(None)
+
     def resume(self, answer):
         if not self.paused: raise ValueError('No pending interruption.')
         if isinstance(answer, dict):
