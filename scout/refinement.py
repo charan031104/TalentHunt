@@ -40,7 +40,7 @@ def parse_followup(text, model=None, request=None):
 def filter_report(state, intent):
     # Start from the current relevant sample; never promote previously rejected ads.
     s=deepcopy(state); eligible=[]; judgments=s['judgments']; prior=s['brief']['run_notes']['postings_analysed']
-    currency=s['brief']['recommendations']['salary']['currency']
+    currency=(s.get('fx') or {}).get('native') or s['brief']['recommendations']['salary']['currency']
     if intent.work_mode=='any' and not (intent.salary_only or intent.employer or intent.skill): raise ValueError('Specify a supported filter.')
     for raw in s['postings']:
         p=Posting.model_validate(raw); j=judgments.get(p.id,{})

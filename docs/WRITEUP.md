@@ -8,7 +8,7 @@ Two decisions determine how much work the agent should do. Does it understand th
 
 ## Where the user stays in control
 
-A vague request such as “Engineer, Texas” triggers `interrupt()`. An in-memory checkpointer saves progress. The [runtime](../scout/runtime.py) uses `Command(resume=answer)` on the same thread to continue. A clear request skips clarification. The web app also pauses for plan approval, including after edits. Restarting the process loses active checkpoints. A separate SQLite store can retain a local user's currency preference.
+A vague request such as “Engineer, Texas” triggers `interrupt()`. An in-memory checkpointer saves progress. The [runtime](../scout/runtime.py) uses `Command(resume=answer)` on the same thread to continue. A clear request skips clarification. The web app also pauses for plan approval, including after edits. Restarting the process loses active checkpoints. Local SQLite or browser storage retains currency, work mode and seniority across sessions. A dated ECB rate supports currency conversion when available.
 
 ## How evidence becomes a brief
 

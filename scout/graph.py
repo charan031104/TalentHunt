@@ -33,6 +33,7 @@ class State(TypedDict, total=False):
     source: str
     brief: dict
     preferences: dict
+    fx: dict | None
     batch_results: Annotated[list[dict], operator.add]
     analysed_batches: int
     approval_confirmed: bool
@@ -65,7 +66,7 @@ COUNTRY_ALIASES = {**{v.casefold():k for k,v in COUNTRY_NAMES.items()}, 'uk':'gb
 def build_graph(model, jobs, *, checkpointer=None, target=100, source='The Adzuna API', store=None):
     if not 1<=target<=300: raise ValueError('target must be 1–300')
     def intake(s):
-        req=structured(model,Request,'Extract hiring requirements and fix minor spelling typos in role/location. ONLY ask 1–3 questions if role is missing or bare generic (only Engineer, Developer, Analyst, Manager, Specialist, or Consultant alone) OR if city/region/country is missing or ambiguous (Texas alone is ambiguous unless statewide explicitly requested). Roles with a discipline like Software Engineer, Cloud Engineer, or Data Analyst are ALREADY specific — NEVER ask for a sub-specialization. Always preserve role and country from earlier answers. If a country is given without a city (e.g. India), set country to its ISO code and ask once for the city/region or whether nationwide is fine; if the user replies any/anywhere/nationwide/all, set location to the country name and return questions=[]. NEVER ask about optional details (seniority, years of experience, work arrangement, remote/hybrid, currency, salary, or skills). When role, location, and country are clear, return questions=[].', {'request':s['raw'],'answers':s.get('qa',[])}, raise_on_provider_error=True)
+        req=structured(model,Request,'Extract hiring requirements and fix minor spelling typos in role/location. ONLY ask 1–3 questions if role is missing or bare generic (only Engineer, Developer, Analyst, Manager, Specialist, or Consultant alone) OR if city/region/country is missing or ambiguous (Texas alone is ambiguous unless statewide explicitly requested). Roles with a discipline like Software Engineer, Cloud Engineer, or Data Analyst are ALREADY specific — NEVER ask for a sub-specialization. Always preserve role and country from earlier answers. If a country is given without a city (e.g. India), set country to its ISO code and ask once for the city/region or whether nationwide is fine; if the user replies any/anywhere/nationwide/all, set location to the country name and return questions=[]. Leave currency and seniority empty and arrangement as any unless explicitly requested. Never infer currency from geography. NEVER ask about optional details (seniority, years of experience, work arrangement, remote/hybrid, currency, salary, or skills). When role, location, and country are clear, return questions=[].', {'request':s['raw'],'answers':s.get('qa',[])}, raise_on_provider_error=True)
         if req is None:
             req=Request(questions=['What specific job title, city or region, and country should be researched?'])
         req.country=req.country.lower(); req.currency=req.currency.upper()
@@ -75,7 +76,9 @@ def build_graph(model, jobs, *, checkpointer=None, target=100, source='The Adzun
                 if code and re.search(r'\b'+re.escape(name)+r'\b', history_text):
                     req.country=code; break
         prefs=s.get('preferences',{})
-        if not req.currency: req.currency=prefs.get('currency','')
+        codes = re.findall(r'\b[A-Z]{3}\b', history_text.upper())
+        explicit = next((code for code in reversed(codes) if code in COUNTRIES.values()), '')
+        req.currency = explicit or req.currency or prefs.get('currency','')
         if req.arrangement=='any' and prefs.get('arrangement') in ('remote','hybrid','on-site'): req.arrangement=prefs['arrangement']
         if not req.seniority and prefs.get('seniority'): req.seniority=prefs['seniority']
         generic_roles={'engineer','developer','analyst','manager','specialist','consultant'}
@@ -212,8 +215,12 @@ def build_graph(model, jobs, *, checkpointer=None, target=100, source='The Adzun
     def write(s):
         # Model extracts relevance and evidence; Python constructs Pydantic report directly.
         # No second unconstrained generation can change the numerical facts.
-        canonical=make_brief(s)
-        return {'brief':canonical.model_dump(mode='json')}
+        from .fx import quote
+        req = s['request']
+        native = COUNTRIES.get(req['country'])
+        fx = quote(native, req.get('currency')) if source == 'The Adzuna API' and native else None
+        canonical = make_brief({**s, 'fx': fx})
+        return {'brief': canonical.model_dump(mode='json'), 'fx': fx}
     g=StateGraph(State)
     for name,node in [('intake',intake),('clarify',clarify),('plan',plan),('approval',approval),('fetch',fetch),('analyse_batch',analyse_batch),('merge',merge),('broaden',broaden),('write',write)]: g.add_node(name,node)
     g.add_edge(START,'intake'); g.add_conditional_edges('intake',lambda s:('stop' if len(s.get('qa',[]))>=4 else 'clarify') if s['questions'] else 'plan',{'clarify':'clarify','plan':'plan','stop':END})

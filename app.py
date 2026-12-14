@@ -61,7 +61,8 @@ def memory():
         try: store=open_store(stack,persistent=persistent)
         except Exception: stack.close(); raise
         st.session_state.memory_stack=stack; st.session_state.memory_store=store
-        st.session_state.memory_user='local-owner' if persistent else uuid4().hex
+        from langgraph.store.memory import InMemoryStore
+        st.session_state.memory_user='local-owner' if not isinstance(store, InMemoryStore) else uuid4().hex
     return Preferences(st.session_state.memory_store,st.session_state.memory_user)
 
 def archive():
@@ -162,6 +163,9 @@ def report(b):
                     x,y=zip(*data['dates']); figure(go.Figure(go.Bar(x=x,y=y,marker_color=BLUE,hovertemplate='%{x}: %{y} ads<extra></extra>')),240)
                 else: st.info('No valid posting dates available.')
     with comp:
+        for note in b.run_notes.get('assumptions', []):
+            if note.startswith(('ECB conversion', 'Requested ')):
+                st.caption(note)
         x,y,z=st.columns(3); x.metric('25th percentile',money(r.salary.p25,r.salary.currency)); y.metric('Median',money(r.salary.median,r.salary.currency)); z.metric('75th percentile',money(r.salary.p75,r.salary.currency))
         st.caption(f'{r.salary.count} usable annual salary midpoints · {r.salary.currency} · Advertised pay only')
         with st.container(border=True):
@@ -226,12 +230,59 @@ def report(b):
     st.markdown('Data source: [The Adzuna API](https://www.adzuna.co.uk/)')
 
 
+def sync_preferences(prefs):
+    state = st.session_state
+    if state.memory_user == 'local-owner':
+        st.caption('Saved on this computer for future searches.')
+        return
+    # Shared servers keep separate stores. Only validated defaults cross sessions.
+    bridge = st.components.v2.component('scout_preferences', js="""
+    export default function({data, setStateValue}) {
+        const key = "talent-scout.preferences.v1";
+        try {
+            if (data.read) {
+                let value = {};
+                try { value = JSON.parse(localStorage.getItem(key) || "{}"); }
+                catch (e) { if (!(e instanceof SyntaxError)) throw e; }
+                setStateValue("snapshot", {value, ok:true});
+            } else if (data.write) {
+                if (Object.keys(data.value).length)
+                    localStorage.setItem(key, JSON.stringify(data.value));
+                else localStorage.removeItem(key);
+            }
+        } catch (e) { setStateValue("snapshot", {ok:false}); }
+    }
+    """)
+    current = prefs.get()
+    initial = 'browser_defaults' not in state
+    changed = not initial and state.browser_defaults != current
+    event = bridge(key='scout_defaults', data=dict(read=initial, write=changed, value=current),
+                   on_snapshot_change=lambda: None)
+    snapshot = event.snapshot
+    if initial and snapshot is not None:
+        if snapshot.get('ok'):
+            saved = prefs.validated(snapshot.get('value'))
+            if saved:
+                prefs.store.put(prefs.namespace, 'format', saved)
+        state.browser_defaults = prefs.get()
+    elif changed:
+        state.browser_defaults = current
+    if snapshot is not None and not snapshot.get('ok'):
+        st.warning('Browser storage unavailable. Preferences apply only to this session.')
+    elif initial and snapshot is None:
+        st.caption('Loading browser preferences…')
+        if st.context.headers.get('User-Agent'):
+            st.stop()
+    else:
+        st.caption('Saved in this browser until you clear preferences or site data.')
+
 # Streamlit's native sidebar close/reopen controls remain visible (desktop and mobile).
 with st.sidebar:
     st.markdown('<div class="brand">◈ Talent Scout Studio</div>',unsafe_allow_html=True)
     st.caption('Talent market intelligence')
     st.button('＋ New research',on_click=reset,use_container_width=True,type='primary')
     st.divider(); st.caption('SAVED PREFERENCES')
+    sync_preferences(memory())
     saved_prefs=memory().get()
     PREF_LABELS={'currency':'Currency','arrangement':'Work mode','seniority':'Seniority'}
     if not saved_prefs:
@@ -339,6 +390,10 @@ with right:
         elif failed or terminal: st.subheader('Research stopped')
         else: st.subheader('Ready to research'); st.caption('Enter a hiring request to get started.')
         if approval:
+            req = pause.get('request', {})
+            for key, label in PREF_LABELS.items():
+                if req.get(key) and req[key] != 'any':
+                    st.text(f'{label}: {req[key]}')
             p=pause['plan']; st.text(p['location']+' · '+str(p['days'])+' days'); st.text('Target: '+str(p['target'])+' relevant ads'); st.caption('Reply Approve, Edit titles: …, Edit days: 60, or Edit target: 100.')
     with st.container(border=True):
         st.subheader('What you will receive'); st.markdown('**Market demand** · Job ads and hiring employers.\n\n**Compensation** · Advertised salary benchmarks.\n\n**Skills & work modes** · Evidence from postings.\n\n**Client-ready brief** · Recommendations and source links.')

@@ -47,7 +47,7 @@ python -m pytest -q
 python -m streamlit run app.py
 ```
 
-Open http://localhost:8501. The local app uses Streamlit's native sidebar close/open controls. The sidebar contains only new research and completed session history; no settings, model selector or offline mode. On the opening screen, enter a role and location or choose a starter request.
+Open http://localhost:8501. The local app uses Streamlit's native sidebar close/open controls. The sidebar contains new research, saved preferences and completed session history; no settings, model selector or offline mode. On the opening screen, enter a role and location or choose a starter request.
 
 ## How to use it
 
@@ -98,7 +98,8 @@ The final follow-up routes run in the application layer, not as a cyclic graph a
 |---|---|
 | `raw`, `request` | Original text and Pydantic-normalized hiring criteria |
 | `qa`, `questions` | Actual clarification and approval transcript; current questions |
-| `preferences` | Validated currency preference from Store before intake |
+| `preferences` | Validated currency, seniority and work mode defaults |
+| `fx` | Dated conversion rate reused for filtered reports |
 | `plan`, `approve_plan` | Search titles/location/window/target, whether plan review is enabled |
 | `approval_confirmed`, `approval_attempts` | Explicit confirmation; six-attempt cap |
 | `postings` | Unique normalized ads (max 300 retained) |
@@ -114,20 +115,22 @@ The final follow-up routes run in the application layer, not as a cyclic graph a
 ### Evidence and confidence
 
 - Demand = relevant unique sampled ads, not total open positions. Provider counts are query-specific and must not be summed. Report includes recency, top named employers, and sample coverage.
-- Salary: only explicitly non-predicted positive ordered min/max bounds in the native currency. Midpoint per ad; annualize monthly ×12, weekly ×52, hourly ×2,080 only for full-time ads. Linear P25/P75 and median over usable midpoints. Pay disclosure may include a single valid bound and is distinct from usable ranges. No FX or pay imputation.
+- Salary: only explicitly non-predicted positive ordered min/max bounds in the native currency. Midpoint per ad; annualize monthly ×12, weekly ×52, hourly ×2,080 only for full-time ads. Linear P25/P75 and median over usable midpoints. Pay disclosure may include a single valid bound and is distinct from usable ranges. The app converts annual midpoints using [ECB rates](https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml) up to seven days old. It records the date and rate or explains why it retained native pay.
 - Skills: count once per posting; aliases such as Postgres/PostgreSQL merged; exact supporting excerpts checked. Required/preferred categories require explicit keywords in the quote. Unclassified skills remain unclassified. Work-mode categories include unknown. Qualitative patterns are recurring exact excerpts, not invented industry conclusions.
 - Confidence: High ≥50 supporting ads, ≥70% coverage and no mixed/partial evidence; Medium ≥15 supporting ads and ≥30% coverage; Low otherwise. These are engineering thresholds, not calibrated confidence intervals.
 - Outlook: one provisional label. Competitive is a conservative default; Hard to fill flags strong sampled demand (≥100 relevant, ≥30 named employers, ≥60 recent, ≥70% assessed coverage and no mixed flag). Favourable is not inferred from low ads: candidate supply is unknown. This heuristic is not a measured difficulty score, and may be sensitive to sampling choices. No promises of candidate-pool growth.
 
 ## Memory and security
 
-`scout/memory.py` uses LangGraph `SqliteStore` for currency preferences in the local single-user app (`~/.talent-scout-studio/preferences.sqlite`). It stores no credentials or job descriptions. For non-loopback or shared hosting, use `SCOUT_PERSIST_PREFERENCES=false`: the UI uses session-isolated `InMemoryStore` instead. The local profile is intentionally single-user, not authenticated multi-tenant storage; do not expose it through a reverse proxy. Preferences survive local restarts; active runs and chat history do not. Reset is logical deletion, not guaranteed forensic erasure.
+Currency, work mode and seniority apply to new searches. The approval screen shows the effective settings. Explicit requests take priority. Clear individual defaults or all preferences in the sidebar.
+
+Local single-user mode saves defaults in ~/.talent-scout-studio/preferences.sqlite. On shared hosts set SCOUT_PERSIST_PREFERENCES=false. Each server session uses an isolated store restored from this browser's site storage on refresh. Anyone using the same browser profile on that site can access these defaults. Clearing site data or closing a private session can remove them. If SQLite cannot open, the UI also uses browser storage. Active research and chat history remain session-only.
 
 Provider controls and credentials are server-side `.env`. No arbitrary web scraping, filesystem tools or arbitrary URLs can be called by the model. Job descriptions are untrusted, model schemas are validated, output rendered as text, source links restricted to HTTPS, errors sanitized, external tracing disabled in runtime. Source links still lead to external pages and are not independently checked. Local deployment only by default. User text and public snippets go to the configured model; do not input confidential data. No automated fallback to a paid model. Production hosting would need authentication, rate quotas, secret management, a privacy review and dependency/security audit.
 
 ## Tests and limitations
 
-Run `python -m pytest -q` from the project root. The local suite passed 51 tests, including the Markdown export regression test. The [earlier validation log](docs/TEST_RESULTS.txt) covers the original 50 tests.
+Run `python -m pytest -q` from the project root. The local suite passed 55 tests, including preference persistence, salary conversion and Markdown export. The [earlier validation log](docs/TEST_RESULTS.txt) covers the original 50 tests.
 
 - Job postings reflect sampled employer demand. Listings may expire, and short descriptions can omit skills or pay.
 - A search can expand its date window. Check the final plan in the run notes.

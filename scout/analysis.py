@@ -73,8 +73,20 @@ def make_brief(state):
     judgments=state.get('judgments',{}); p=[x for x in all_p if judgments.get(x.id,{}).get('relevant')]; n=len(p); ids=[x.id for x in p]
     assessed=len(judgments); coverage=assessed/max(1,len(all_p)); notes=list(state.get('warnings',[])); mixed=bool(notes) or n<plan['target']
     currency=COUNTRIES.get(req['country'],''); requested=req.get('currency') or currency
-    if requested!=currency: notes.append(f'Requested {requested}; no FX conversion attempted. Reporting native {currency} only.')
-    salaries=[(x.id,annual(x)) for x in p if x.currency==currency]; salaries=[(i,v) for i,v in salaries if v is not None]; nums=[v for _,v in salaries]; count=len(nums)
+    native = currency
+    fx = state.get('fx')
+    factor = 1.0
+    if requested != native:
+        if fx and fx['native'] == native and fx['target'] == requested:
+            currency, factor = requested, fx['rate']
+            notes.append(f"ECB conversion on {fx['date']}: 1 {native} = {factor:.8g} {currency}. Annual midpoints are converted estimates.")
+        else:
+            notes.append(f'Requested {requested} but no FX rate was available. Reporting native {native} only.')
+    midpoints = {x.id: round(v * factor, 2) for x in p
+                 if x.currency == native and (v := annual(x)) is not None}
+    salaries = list(midpoints.items())
+    nums = list(midpoints.values())
+    count = len(nums)
     pay=Salary(currency=currency,count=count,**(dict(p25=percentile(nums,.25),median=round(median(nums),2),p75=percentile(nums,.75)) if nums else {}))
     disclosed=[x.id for x in p if x.salary_predicted is False and (x.salary_min or x.salary_max)]
     employers=Counter(key(x.company) for x in p if x.company); names={key(x.company):x.company for x in p if x.company}; top=', '.join(f'{names[k]} ({v})' for k,v in employers.most_common(5)) or 'unavailable'
@@ -106,7 +118,7 @@ def make_brief(state):
     if n<plan['target']: notes.append(f'Target {plan["target"]} not reached; {n} relevant ads after {state.get("retries",0)} broadening retries.')
     notes += ['Salary: advertised bounds only, both required; midpoint per posting, linear quartiles. Hourly full-time rates use 2,080 hours/year; weekly ×52; monthly ×12.', 'Ad snippets can omit skills and pay. Search counts are sampled, not census totals. Hiring outlook is a provisional demand-only proxy; no candidate supply or time-to-hire data.', 'Unknown work mode and unclassified skills remain unknown. Job ad activity/expiry is not independently verified. Required/preferred extraction requires explicit wording in the same quote.', 'Duplicate IDs and identical normalized title/company/location/snippet are collapsed; reposts with changed content may remain.']
     title=Counter(x.title for x in p).most_common(1)[0][0] if p else req['role']
-    evidence=[dict(id=x.id,title=x.title,company=x.company,location=x.location,created=x.created,url=x.url,skills=judgments[x.id].get('skills',[]),required=judgments[x.id].get('required',[]),preferred=judgments[x.id].get('preferred',[]),work_mode=judgments[x.id].get('work_mode','unknown'),work_quote=judgments[x.id].get('work_quote',''),qualifications=judgments[x.id].get('qualifications',[]),responsibilities=judgments[x.id].get('responsibilities',[]),skill_quotes=judgments[x.id].get('skill_quotes',{}),salary_annual_midpoint=annual(x) if x.currency==currency else None,disclosed=x.id in disclosed) for x in p]
+    evidence=[dict(id=x.id,title=x.title,company=x.company,location=x.location,created=x.created,url=x.url,skills=judgments[x.id].get('skills',[]),required=judgments[x.id].get('required',[]),preferred=judgments[x.id].get('preferred',[]),work_mode=judgments[x.id].get('work_mode','unknown'),work_quote=judgments[x.id].get('work_quote',''),qualifications=judgments[x.id].get('qualifications',[]),responsibilities=judgments[x.id].get('responsibilities',[]),skill_quotes=judgments[x.id].get('skill_quotes',{}),salary_annual_midpoint=midpoints.get(x.id),disclosed=x.id in disclosed) for x in p]
     return Brief(summary=[f'{n} relevant unique job ads were identified for {req["role"]} in {req["location"]}.',f'{count} ads support an annual salary calculation; the {outlook.label.lower()} outlook is provisional because candidate supply is unmeasured.'],insights=insights,recommendations=Recommendation(title=title,salary=pay,top_skills=top_skills[:5]),hiring_outlook=outlook,run_notes=dict(source=state.get('source','The Adzuna API'),as_of=state['as_of'],request=req,questions_and_answers=state.get('qa',[]),plan=plan,searches=state.get('searches',[]),postings_retrieved=len(all_p),postings_assessed=assessed,postings_analysed=n,retries=state.get('retries',0),assumptions=notes),evidence=evidence)
 
 def markdown(brief):

@@ -26,6 +26,13 @@ class Preferences:
     def get(self):
         item=self.store.get(self.namespace,'format')
         raw=item.value if item else {}
+        return self.validated(raw)
+
+    @staticmethod
+    def validated(raw):
+        if not isinstance(raw, dict):
+            return {}
+        raw = {k: v for k, v in raw.items() if isinstance(v, str)}
         out={}
         if raw.get('currency') in CURRENCIES: out['currency']=raw['currency']
         if raw.get('arrangement') in ARRANGEMENTS: out['arrangement']=raw['arrangement']
