@@ -113,18 +113,39 @@ def markdown(brief):
     # Render all external strings as text, not active Markdown or HTML.
     def esc(s):
         s=str(s).replace('\n',' ').replace('\r',' ')
-        return re.sub(r'([\\`*_{}\[\]()<>#+.!|~])',r'\\\1',s)
+        return re.sub(r'([\\`*_\[\]<>|~])',r'\\\1',s)
+    from urllib.parse import quote
+    from .dashboard import safe_url
+
     b=brief; r=b.recommendations; out=['# Talent market brief','',*[esc(x) for x in b.summary],'','## Insights','']
     for i in b.insights: out.append(f'- **{i.dimension} · {i.confidence} · n={i.postings}** — {esc(i.finding)}')
-    out+=['','## Recommendations',f'- Suggested title: {esc(r.title)}',f'- Annual salary band: {r.salary.currency} {r.salary.p25:,.2f}–{r.salary.p75:,.2f}' if r.salary.p25 is not None else '- Salary band: insufficient evidence',f'- Lead skills: {esc(", ".join(r.top_skills) or "Insufficient evidence")}','','## Hiring outlook',f'**{b.hiring_outlook.label}** — {esc(b.hiring_outlook.reason)}','','## Run notes',f'- Source: {esc(b.run_notes["source"])}',f'- As of: {esc(b.run_notes["as_of"])}',f'- Postings assessed: {b.run_notes["postings_assessed"]}; relevant: {b.run_notes["postings_analysed"]}; broadening retries: {b.run_notes["retries"]}',f'- Search plan: {esc(b.run_notes["plan"])}']
+    out+=['','## Recommendations',f'- Suggested title: {esc(r.title)}',f'- Annual salary band: {r.salary.currency} {r.salary.p25:,.2f}–{r.salary.p75:,.2f}' if r.salary.p25 is not None else '- Salary band: insufficient evidence',f'- Lead skills: {esc(", ".join(r.top_skills) or "Insufficient evidence")}','','## Hiring outlook',f'**{b.hiring_outlook.label}** — {esc(b.hiring_outlook.reason)}','','## Run notes',f'- Source: {esc(b.run_notes["source"])}',f'- As of: {esc(b.run_notes["as_of"])}',f'- Postings assessed: {b.run_notes["postings_assessed"]}; relevant: {b.run_notes["postings_analysed"]}; broadening retries: {b.run_notes["retries"]}']
+    plan = b.run_notes['plan']
+    if plan.get('titles'):
+        out.append('- Search titles: ' + esc(', '.join(plan['titles'])))
+    if plan.get('location'):
+        location = plan['location']
+        if plan.get('country'):
+            location += ', ' + plan['country'].upper()
+        out.append('- Search location: ' + esc(location))
+    if 'days' in plan:
+        out.append(f"- Search window: {plan['days']} days")
+    if 'target' in plan:
+        out.append(f"- Target: {plan['target']} postings")
     if b.run_notes.get('llm_provider'): out.append('- Model: '+esc(b.run_notes['llm_provider']+' / '+b.run_notes.get('llm_model','')))
     if b.run_notes.get('revision'): out.append('- Revision: '+esc(b.run_notes['revision']))
-    for q in b.run_notes['questions_and_answers']: out.append('- Clarification: '+esc(q))
+    for q in b.run_notes['questions_and_answers']:
+        out.append('- Clarification questions')
+        out.extend('  - ' + esc(question) for question in q['questions'])
+        out.append('- Answer: ' + esc(q['answer']))
     for a in b.run_notes['assumptions']: out.append('- '+esc(a))
-    out+=['','## Evidence index','', 'Insight-to-posting IDs and per-ad metadata are in the JSON companion.']
+    out+=['','## Evidence index','', 'Insight-to-posting IDs and per-ad metadata are in the JSON companion.','']
     for e in b.evidence:
-        from .dashboard import safe_url
         url=safe_url(e.get('url'))
-        out.append(f'- {esc(e["id"])} — {esc(e["title"])} / {esc(e["company"])} / {esc(e["location"])}'+(f' — {esc(url)}' if url else ''))
+        link = ''
+        if url:
+            dest = quote(url, safe=":/?#[]@!$&'()*+,;=%")
+            link = f' — [View posting](<{dest}>)'
+        out.append(f'- {esc(e["id"])} — {esc(e["title"])} / {esc(e["company"])} / {esc(e["location"])}'+link)
     if b.run_notes['source']=='The Adzuna API': out+=['','Source attribution: [The Adzuna API](https://www.adzuna.co.uk/).']
     return '\n'.join(out)+'\n'

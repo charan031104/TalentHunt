@@ -1,6 +1,19 @@
-# Talent Scout Studio · V4
+# Talent Scout Studio
 
-A chat-first talent market research agent for customer success teams. It converts a hiring request into an auditable market brief using LangGraph, LangChain and real Adzuna job ads. The UI is live-only; synthetic data is restricted to tests and clearly labeled sample fixtures. Gemini is the default; OpenAI is not required.
+A customer success manager can turn a hiring request into a market brief with salary benchmarks, hiring activity, skills and links to the underlying job ads.
+
+**[Engineering write-up](docs/WRITEUP.md) · [Sample reports](samples/README.md) · [Architecture](#architecture) · [Review guide](docs/SUBMISSION.md)**
+
+## Explore the results
+
+Open either saved report without installing Python or supplying API keys.
+
+| Hiring request | Agent decision | Result |
+| --- | --- | --- |
+| [Engineer, Texas](samples/ambiguous_live/brief.md) | Asked for the discipline and location | 52 relevant software engineering ads in Austin, including 17 with usable pay |
+| [Data Analyst, Bangalore](samples/clear_live/brief.md) | Skipped clarification | 19 relevant ads, only one with usable pay |
+
+The agent uses LangGraph to manage the workflow and LangChain to call Adzuna. Gemini extracts evidence by default. Python calculates the statistics and Pydantic validates the brief.
 
 ## Quick start (Windows PowerShell)
 
@@ -11,7 +24,7 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -r requirements-dev.txt
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
 If PowerShell blocks activation, use `.\.venv\Scripts\python.exe` directly instead of `python` in the remaining commands.
@@ -45,14 +58,9 @@ Open http://localhost:8501. The local app uses Streamlit's native sidebar close/
 5. Ask `Only show remote roles`, `Exclude jobs without salaries`, `Make the tone more consultative`, `Why is Python ranked first?`, or `Research the same role in Hyderabad instead`. Filtering recomputes the current sample, never reclassifies rejected ads. Scope changes require a new approved run. The original report is saved in the session revision/history list. Report rewriting changes the executive summary only. Unsupported company-size or candidate-supply requests are not guessed.
 6. Say `Remember currency INR` or `Always show salaries in INR and annual LPA` to save the currency preference. Compensation is always annual; native currency is retained when FX data is unavailable. `Reset preferences` clears the saved preference. Explicit currency overrides a stored default.
 
-### Live CLI and two required sample runs
+### Reproduce the samples
 
-```powershell
-python -m scout.cli "Data Analyst, Bangalore" --target 50 --out samples/clear_live
-python -m scout.cli "Engineer, Texas" --target 50 --out samples/ambiguous_live
-```
-
-CLI clarification is still real `interrupt()` / `Command(resume=...)`; plan approval is optional in CLI (`--approve-plan`), enabled in the UI. A clear request should skip clarification; the ambiguous example should pause for discipline and geography. The commands save JSON, Markdown, PDF and questions.json. **Check the actual outputs before submission.** Included `*_fixture` folders contain synthetic examples, not evidence of real API execution. They do not fulfill the two live-run deliverables. To regenerate them offline: `python -m scripts.generate_fixture_samples`.
+Follow the [CLI instructions](samples/README.md#reproduce-the-runs) to create fresh reports in separate folders. Results vary as ads change.
 
 ## Architecture
 
@@ -119,10 +127,23 @@ Provider controls and credentials are server-side `.env`. No arbitrary web scrap
 
 ## Tests and limitations
 
-`python -m pytest -q` runs core statistics, API adapter mocks, safety, revisions, memory interface, PDF and (with dependencies installed) actual LangGraph, SQLite Store and Streamlit AppTest integration. `docs/TEST_RESULTS.txt` records what was actually executed. A skipped suite is not a pass. A real Gemini/Adzuna run and browser visual checks are still required. Dependency ranges are not a verified lockfile; after passing local tests, freeze tested versions in your environment. No claim of exhaustive market coverage, independently active ads, candidate supply, exact hiring difficulty, startup classification, or cross-currency compensation. Model relevance, snippets and evidence classification can be imperfect. Plan date broadening can expand the original window (shown upfront); avoid treating it as a strict contractual filter. No production deployment included. PDF uses built-in Latin fonts; multilingual ad names may not display perfectly.
+Run `python -m pytest -q` from the project root. The local suite passed 51 tests, including the Markdown export regression test. The [earlier validation log](docs/TEST_RESULTS.txt) covers the original 50 tests.
 
-### Source map
+- Job postings reflect sampled employer demand. Listings may expire, and short descriptions can omit skills or pay.
+- A search can expand its date window. Check the final plan in the run notes.
+- The hiring outlook cannot establish candidate supply or time to hire.
+- Dependency ranges allow version differences. PDF exports use Latin fonts that may omit some characters.
 
-`app.py` (UI), `scout/graph.py` (agent), `models.py` (schemas), `jobs.py` (Adzuna), `enrichment.py` (evidence checks), `analysis.py` (aggregation), `refinement.py` (follow-ups), `memory.py` (preferences), `providers.py` (LLM factory), `runtime.py` (thread lifecycle), `export.py` (PDF), `cli.py` (live samples), `dashboard.py` (charts), `tests/` (verification). `docs/WRITEUP.md` is the one-page write-up; `docs/DEMO.md` and `docs/SUBMISSION.md` guide final deliverables.
+## Code guide
 
-Reference docs: https://docs.langchain.com/oss/python/langgraph/graph-api ; https://pypi.org/project/langgraph-checkpoint-sqlite/ ; https://developer.adzuna.com/ ; https://ai.google.dev/gemini-api/docs/pricing . Verify provider terms and licensing before commercial use.
+| Area | Files |
+| --- | --- |
+| Interface and charts | [Streamlit app](app.py), [dashboard](scout/dashboard.py) |
+| Workflow | [Graph](scout/graph.py), [thread lifecycle](scout/runtime.py), [schemas](scout/models.py) |
+| Data and models | [Adzuna](scout/jobs.py), [providers](scout/providers.py), [evidence checks](scout/enrichment.py) |
+| Research and follow-ups | [Analysis](scout/analysis.py), [refinement](scout/refinement.py), [preferences](scout/memory.py) |
+| Outputs and validation | [PDF](scout/export.py), [CLI](scout/cli.py), [tests](tests/) |
+
+## References
+
+[LangGraph Graph API](https://docs.langchain.com/oss/python/langgraph/graph-api) · [SQLite checkpoints](https://pypi.org/project/langgraph-checkpoint-sqlite/) · [Adzuna API](https://developer.adzuna.com/) · [Gemini pricing](https://ai.google.dev/gemini-api/docs/pricing)

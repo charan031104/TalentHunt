@@ -1,9 +1,27 @@
-# Talent Scout Studio — engineering write-up
+# Talent Scout Studio — engineering decisions
 
-**Architecture.** An explicit LangGraph StateGraph has intake, clarification, planning, approval, fetch, parallel extraction, merge, broadening and brief nodes. Typed state holds the request, question history, approved search plan, normalized ads, judgments, warnings, audit and final brief. The graph has conditional edges for ambiguity and evidence sufficiency. A LangChain-bound Adzuna tool lets the model select title indices and page depth within server-controlled limits. LangGraph Send fans out 20-ad batches; an additive reducer collects worker outputs and the merge node joins judgments by posting ID. Concurrency is capped at two. Gemini is the default; the provider factory allows alternatives without implicit paid fallback. The model extracts relevance and evidence; Python computes counts, salary quartiles, frequencies and confidence. Pydantic validates the final brief, with JSON, Markdown and PDF exports. The chat interface supports filtering the existing sample, rewriting the executive summary and creating new approved investigations.
+[Project overview](../README.md) · [Sample reports](../samples/README.md)
 
-**Human in the loop.** Role/location are required; optional seniority, work mode and technologies are extracted when provided. Ambiguity triggers interrupt() with one to three questions. InMemorySaver records the state; Command(resume=answer) uses the same thread ID. Vague responses re-pause up to a cap. The UI also requests explicit approval of the search plan; edits require reapproval. A local SQLite-backed LangGraph Store remembers explicitly saved currency preferences across runs; shared-host mode isolates them in memory. Explicit constraints override defaults. No retrieval occurs before approval when enabled.
+## Why use a graph?
 
-**Failure modes.** Adzuna ads are a sample, not a census; snippets may omit data, be stale or misrepresent relevance. Expiry is not independently verified. Exact excerpts reduce hallucination but do not eliminate model classification errors. Missing/predicted pay is not imputed; no FX conversion is attempted. Confidence thresholds (50/70%, 15/30%, otherwise Low) are engineering heuristics, not statistical confidence intervals. Broadening is capped at two rounds; API timeouts/rate limits and malformed model responses are bounded and logged as partial evidence. Hiring outlook is a demand-only heuristic, not a measure of candidate supply or time-to-hire. The app never invents applicant-pool percentages or employer size. Checkpoints/chat history are process/session-local. Offline unit tests, full LangGraph/SQLite Store/Streamlit AppTest integration tests (50 passed), and live Gemini + Adzuna CLI runs (`samples/clear_live` and `samples/ambiguous_live`) all passed in the local Python 3.13 environment.
+Two decisions determine how much work the agent should do. Does it understand the hiring request? Does it have enough relevant evidence? Explicit [LangGraph routes](../scout/graph.py) make both decisions testable. The [typed state](../README.md#architecture) carries the request, answers, plan, ads, judgments, warnings and final brief across nodes.
 
-**What’s next.** Validate real runs and manually labeled ads, calibrate demand against candidate-supply/time-to-hire evidence, add dated FX, richer employer matching, authenticated hosting and per-user quotas. Verify provider terms. Persist encrypted checkpoints only if necessary, with retention controls. Focus on accurate briefs and a reproducible live walkthrough rather than adding unrelated agent frameworks.
+## Where the user stays in control
+
+A vague request such as “Engineer, Texas” triggers `interrupt()`. An in-memory checkpointer saves progress. The [runtime](../scout/runtime.py) uses `Command(resume=answer)` on the same thread to continue. A clear request skips clarification. The web app also pauses for plan approval, including after edits. Restarting the process loses active checkpoints. A separate SQLite store can retain a local user's currency preference.
+
+## How evidence becomes a brief
+
+The model selects title indices and page depth through a LangChain tool. The server bounds those choices and controls location and dates. After deduplication, LangGraph sends batches of 20 ads to at most two concurrent workers. The merge step joins results by posting ID. If relevant ads fall short of the target, the graph can broaden the search twice.
+
+The model extracts relevance, skills and supporting quotes. [Python](../scout/analysis.py) counts each skill once per posting and calculates salary quartiles from usable annualized midpoints. [Pydantic](../scout/models.py) validates the output. This separation lets a reviewer trace numerical claims back to ads.
+
+## Where the results can mislead
+
+The [Austin sample](../samples/ambiguous_live/brief.md) contained 52 relevant ads, but only 17 supported the salary estimate. In [Bangalore](../samples/clear_live/brief.md), just one did. Missing pay stays missing. Confidence ratings reflect evidence volume and coverage. They are engineering heuristics, not statistical intervals.
+
+Short snippets can hide qualifications, changed reposts can survive deduplication, and model classifications can be wrong. Rate limits can reduce coverage. Ads measure employer activity, so the hiring outlook remains provisional.
+
+## Next steps
+
+I would measure relevance and extraction accuracy against manually labeled ads, improve employer matching and validate the outlook against candidate availability and actual hiring times.

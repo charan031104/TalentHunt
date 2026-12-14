@@ -1,12 +1,29 @@
-# Samples
+# Sample reports
 
-`clear_fixture` and `ambiguous_fixture` are deliberately synthetic, offline report examples, not recorded live graph runs. They contain generated JSON, Markdown, PDF and simulated question history. Never submit them as real market evidence.
+[Project overview](../README.md) · [Engineering write-up](../docs/WRITEUP.md)
 
-Generate the assessment's two actual sample runs after configuring your private API keys:
+## Saved Adzuna searches
+
+These reports capture two runs from 13 December 2026. The JSON files include evidence IDs and posting metadata. External listings may expire.
+
+| Request | Relevant ads | Usable salary ranges | Files |
+| --- | ---: | ---: | --- |
+| Engineer, Texas | 52 | 17 | [Brief](ambiguous_live/brief.md) · [JSON](ambiguous_live/brief.json) · [Questions](ambiguous_live/questions.json) · [PDF](ambiguous_live/brief.pdf) |
+| Data Analyst, Bangalore | 19 | 1 | [Brief](clear_live/brief.md) · [JSON](clear_live/brief.json) · [Questions](clear_live/questions.json) · [PDF](clear_live/brief.pdf) |
+
+The clear request produced an empty question list. The ambiguous request paused for a discipline and location. The user selected software engineering in Austin.
+
+## Reproduce the runs
+
+Complete the [local setup](../README.md#quick-start-windows-powershell) first. Run these commands from the repository root to keep the original samples intact.
 
 ```powershell
-python -m scout.cli "Data Analyst, Bangalore" --target 50 --out samples/clear_live
-python -m scout.cli "Engineer, Texas" --target 50 --out samples/ambiguous_live
+python -m scout.cli "Data Analyst, Bangalore" --target 50 --out runs/clear
+python -m scout.cli "Engineer, Texas" --target 50 --out runs/ambiguous
 ```
 
-Verify clarification behavior and market evidence before committing actual reports. Check any restrictions on sharing raw job ad content or links under your API agreement. If a live run has no evidence, troubleshoot rather than inventing results. The clear CLI run skips plan review by default; `--approve-plan` opts in.
+For the second run, answer `Software Engineer in Austin, Texas, USA`. Add `--approve-plan` to review the plan in the CLI. New searches can return different results.
+
+## Synthetic examples
+
+The [clear fixture](clear_fixture/brief.md) and [ambiguous fixture](ambiguous_fixture/brief.md) illustrate report formatting with simulated data. Exclude them from market comparisons.
