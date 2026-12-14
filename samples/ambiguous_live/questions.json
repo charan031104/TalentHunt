@@ -1,0 +1,10 @@
+[
+  {
+    "questions": [
+      "What specific type of engineering role are you hiring for (e.g., Software Engineer, Civil Engineer, Mechanical Engineer)?",
+      "Which specific city or region in Texas is this role located in?",
+      "Which city/region and supported country (e.g., US, IN, GB, CA, AU, DE, SG)?"
+    ],
+    "answer": "Software Engineer in Austin, Texas, USA"
+  }
+]

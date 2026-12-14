@@ -23,7 +23,3 @@ python -m scout.cli "Engineer, Texas" --target 50 --out runs/ambiguous
 ```
 
 For the second run, answer `Software Engineer in Austin, Texas, USA`. Add `--approve-plan` to review the plan in the CLI. New searches can return different results.
-
-## Synthetic examples
-
-The [clear fixture](clear_fixture/brief.md) and [ambiguous fixture](ambiguous_fixture/brief.md) illustrate report formatting with simulated data. Exclude them from market comparisons.
